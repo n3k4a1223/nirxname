@@ -1,0 +1,31 @@
+<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o">running</pre><script type="module">
+const R={},show=()=>{document.getElementById('o').textContent=Object.entries(R).map(([k,v])=>k+': '+v).join('\n')};
+const rest={
+ bybit:['https://api.bybit.com/v5/market/orderbook?category=spot&symbol=BTCUSDT&limit=50',j=>j.result.b],
+ bitget:['https://api.bitget.com/api/v2/spot/market/orderbook?symbol=BTCUSDT&limit=50',j=>j.data.bids],
+ gate:['https://api.gateio.ws/api/v4/spot/order_book?currency_pair=BTC_USDT&limit=50',j=>j.bids],
+ kucoin:['https://api.kucoin.com/api/v1/market/orderbook/level2_100?symbol=BTC-USDT',j=>j.data.bids],
+ mexc:['https://api.mexc.com/api/v3/depth?symbol=BTCUSDT&limit=50',j=>j.bids],
+ htx:['https://api.huobi.pro/market/depth?symbol=btcusdt&type=step0&depth=20',j=>j.tick.bids],
+ cryptocom:['https://api.crypto.com/exchange/v1/public/get-book?instrument_name=BTC_USDT&depth=50',j=>j.result.data[0].bids],
+ bitstamp:['https://www.bitstamp.net/api/v2/order_book/btcusdt/',j=>j.bids],
+ bitfinex:['https://api-pub.bitfinex.com/v2/book/tBTCUST/P0?len=25',j=>j],
+ okx:['https://www.okx.com/api/v5/market/books?instId=BTC-USDT&sz=5',j=>j.data[0].bids],
+ binance:['https://data-api.binance.vision/api/v3/depth?symbol=BTCUSDT&limit=5',j=>j.bids],
+ coinbase:['https://api.exchange.coinbase.com/products/BTC-USDT/book?level=2',j=>j.bids],
+ kraken:['https://api.kraken.com/0/public/Depth?pair=XBTUSDT&count=5',j=>Object.values(j.result)[0].bids]};
+for(const k in rest)fetch(rest[k][0]).then(r=>r.json()).then(j=>{const b=rest[k][1](j);R['REST '+k]='ok '+b.length+' '+JSON.stringify(b[0])}).catch(e=>{R['REST '+k]='FAIL '+e}).finally(show);
+fetch('https://api.kucoin.com/api/v1/bullet-public',{method:'POST'}).then(r=>r.json()).then(j=>{R['KUCOIN token']='ok '+j.data.instanceServers[0].endpoint}).catch(e=>{R['KUCOIN token']='FAIL '+e}).finally(show);
+const ws=(k,u,subs)=>{let n=0,s;try{s=new WebSocket(u)}catch(e){R['WS '+k]='FAIL '+e;return}s.binaryType='arraybuffer';R['WS '+k]='opening';s.onopen=()=>{R['WS '+k]='open';for(const x of subs)s.send(JSON.stringify(x));show()};s.onmessage=async e=>{n++;let t=e.data;if(typeof t!=='string'){const a=new Uint8Array(t);if(a[0]===31)t='gz '+await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text();else t='bin '+a.length+' '+[...a.slice(0,90)].map(x=>x.toString(16).padStart(2,'0')).join('')}if(n<4||n%50===0){R['WS '+k+' #'+Math.min(n,4)]=n+' '+t.slice(0,230);R['WS '+k]='open, messages '+n;show()}};s.onerror=()=>{R['WS '+k]+=' ERROR';show()};s.onclose=e=>{R['WS '+k]+=' closed '+e.code;show()};setTimeout(()=>s.close(),14e3)};
+ws('okx','wss://ws.okx.com:8443/ws/v5/public',[{op:'subscribe',args:[{channel:'books',instId:'BTC-USDT'}]}]);
+ws('binance','wss://data-stream.binance.vision/stream?streams=btcusdt@depth20@100ms',[]);
+ws('bybit','wss://stream.bybit.com/v5/public/spot',[{op:'subscribe',args:['orderbook.50.BTCUSDT']}]);
+ws('bitget','wss://ws.bitget.com/v2/ws/public',[{op:'subscribe',args:[{instType:'SPOT',channel:'books15',instId:'BTCUSDT'}]}]);
+ws('gate','wss://api.gateio.ws/ws/v4/',[{time:Math.floor(Date.now()/1e3),channel:'spot.order_book',event:'subscribe',payload:['BTC_USDT','20','100ms']}]);
+ws('mexc','wss://wbs-api.mexc.com/ws',[{method:'SUBSCRIPTION',params:['spot@public.limit.depth.v3.api.pb@BTCUSDT@20']}]);
+ws('htx','wss://api.huobi.pro/ws',[{sub:'market.btcusdt.mbp.refresh.20',id:'1'}]);
+ws('cryptocom','wss://stream.crypto.com/exchange/v1/market',[{id:1,method:'subscribe',params:{channels:['book.BTC_USDT.50']}}]);
+ws('bitstamp','wss://ws.bitstamp.net',[{event:'bts:subscribe',data:{channel:'order_book_btcusdt'}}]);
+ws('bitfinex','wss://api-pub.bitfinex.com/ws/2',[{event:'subscribe',channel:'book',symbol:'tBTCUST',prec:'P0',len:'25'}]);
+ws('kucoin','wss://x-push-spot.kucoin.com',[{id:'1',action:'SUBSCRIBE',channel:'obu',tradeType:'SPOT',symbol:'BTC-USDT',depth:'50',rpiFilter:0}]);
+</script>
