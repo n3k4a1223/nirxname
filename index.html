@@ -124,7 +124,8 @@ details.pf .in>div>span{display:block;font-size:14px;color:var(--mute);margin-bo
 select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--ink);border-radius:0;min-height:44px;padding:0 8px}
 #hint{padding-bottom:14px}#chint{padding-bottom:18px;color:var(--mute);margin-top:-8px}
 .wait{color:var(--mute)}.row .net.wait{font-weight:600}
-#log .lg{display:grid;gap:2px;min-width:0}#log .lg small{font-size:14px}
+#list.g{min-height:219px}.none{padding:26px 0;border-block:1px solid var(--rule)}.two2{display:flex;flex-wrap:wrap;gap:10px 14px}
+#log{max-height:560px;overflow:auto}#log .lg{display:grid;gap:2px;min-width:0}#log .lg small{font-size:14px}
 </style>
 </head>
 <body>
@@ -149,13 +150,13 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
 </div>
 
 <section class="sec"><div class="w">
-  <div class="lh"><div><h2>کۆینەکان</h2><p class="mute">سەوز واتە ئێستا قازانجی هەیە. ئەوانی تر واتە چاوەڕێ بکە: ژمارەکە پێشانی دەدات ئەگەر ئێستا بیکەیت چەند زەرەر دەکەیت. لە ژێریدا جیاوازیی ئێستا / ئەو جیاوازییەی پێویستە.</p></div><div><div class="seg" id="num" role="group" aria-label="ژمارەی کۆینەکان"></div></div></div>
+  <div class="lh"><div><h2>کۆینەکان</h2><p class="mute" id="ld"></p></div><div class="two2"><div class="seg" id="flt" role="group" aria-label="کام کۆین پیشان بدرێت"></div><div class="seg" id="num" role="group" aria-label="ژمارەی کۆینەکان"></div></div></div>
   <div id="list"></div><button id="more"></button>
 </div></section>
 
 <section class="sec"><div class="w two">
   <div><h2>باشترین ئەنجام لە نێوان هەموو ڕێگاکان</h2><p class="mute">هێڵی سەرەوەی سفر واتە قازانج دوای هەموو کرێکان.</p><svg id="plot" role="img" aria-label="باشترین ئەنجام بە درێژایی کات"></svg></div>
-  <div><h2>دەرفەتە تۆمارکراوەکان</h2><ul id="log"></ul></div>
+  <div><h2>دەرفەتە تۆمارکراوەکان</h2><p class="mute" id="ln"></p><ul id="log"></ul><button class="lnk" id="lc" hidden>تۆمارەکە بسڕەوە</button></div>
 </div></section>
 
 <section class="sec"><div class="w">
@@ -207,7 +208,7 @@ const CUT={kucoin:1,htx:1};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('arb-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('arb-'+k,JSON.stringify(v))}catch{}}};
 // earlier version kept [taker,BTC,ETH,SOL] per venue: carry over only what the visitor had changed
 const PREV={okx:[.1,.000015,.0001,.00024],binance:[.1,.00002,.00015,.001],coinbase:[.5,.00002,.0001,.001],kraken:[.8,.000015,.00014,.005],bybit:[.1,.000057,.0003,.001],bitget:[.1,.00002,.000127,.001],gate:[.1,.00003,.00048,.00307],kucoin:[.1,.00008,.001,.008],mexc:[.05,.0001,.00013,.000037],htx:[.2,.00005,.0002,.001],cryptocom:[.5,.0002,.005,.01],bitstamp:[.4,.0001,.001,.01],bitfinex:[0,.00006,.001,.005],metamask:[.875,0,.00002,.00001]};
-const S=Object.assign({amt:1000,mode:'move',on:VK.filter(v=>v!=='mexcu'),snd:false,n:50,cut:false,tk:{},wd:{}},store.get('s3',null)??(o=>{if(!o)return{};const tk={},wd={};for(const v in PREV)(o.fees?.[v]||[]).forEach((x,i)=>{if(x!==PREV[v][i])i?wd[v+' '+MAJ[i-1]]=x:tk[v]=x});return{amt:o.amt||1000,mode:o.mode||'move',on:o.on||VK.filter(v=>v!=='mexcu'),snd:!!o.snd,tk,wd}})(store.get('s2',null)));
+const S=Object.assign({amt:1000,mode:'move',on:VK.filter(v=>v!=='mexcu'),snd:false,n:50,cut:false,g:true,tk:{},wd:{}},store.get('s3',null)??(o=>{if(!o)return{};const tk={},wd={};for(const v in PREV)(o.fees?.[v]||[]).forEach((x,i)=>{if(x!==PREV[v][i])i?wd[v+' '+MAJ[i-1]]=x:tk[v]=x});return{amt:o.amt||1000,mode:o.mode||'move',on:o.on||VK.filter(v=>v!=='mexcu'),snd:!!o.snd,tk,wd}})(store.get('s2',null)));
 const MAIN=VK.filter(v=>home(v)===v),on=v=>S.on.includes(home(v));S.on=MAIN.filter(v=>S.on.includes(v));if(!S.on.length)S.on=[...MAIN];if(![10,25,50].includes(S.n))S.n=50;
 const save=()=>store.set('s3',S);
 let CK=ALL.slice(0,S.n);
@@ -386,8 +387,10 @@ const rows={};let openCoin='',all=false,touched=0;
 for(const c of ALL){const b=el('button','row'),t=el('span','tk'),net=el('span','net n'),rt=el('span','rt1'),gap=el('span','gp n');t.append(el('b','',c));if(NAME[c]!==c)t.append(' ',el('small','',NAME[c]));b.append(t,net,rt,gap);b.setAttribute('aria-expanded','false');b.onclick=()=>toggle(c);rows[c]={b,net,rt,gap,r:null}}
 const drawRow=(c,r)=>{const o=rows[c];o.r=r;if(!r){const n=Object.keys(PX[c]||{}).length,cl=closed('gate',c)&&closed('bitget',c);put(o.net,'–');o.net.className='net n mute';put(o.rt,cl?'ناردنی ئەم کۆینە داخراوە':n<2?'نرخ دێت':'ڕێگا نییە');put(o.gap,'');return}
   put(o.net,sg(r.net));o.net.className='net n'+(r.sure?' up':' wait');o.b.classList.toggle('hot',!!r.sure);put(o.rt,'لە '+V[r.x].n+' بۆ '+V[r.y].n);put(o.gap,nf(Math.max(0,r.gap/S.amt*100),3)+'% / '+nf(r.need,2)+'%')};
-const order=()=>{if(openCoin||Date.now()-touched<2500)return;const l=[...CK].sort((a,b)=>{const x=rows[a].r,y=rows[b].r;return(y?1:0)-(x?1:0)||(x?(y.sure?1:0)-(x.sure?1:0)||y.net-x.net:0)});
-  const show=all?l:l.slice(0,12),now=[...$('list').children].map(e=>e.dataset.c).join();if(now===show.join())return;$('list').replaceChildren(...show.map(c=>{rows[c].b.dataset.c=c;return rows[c].b}))};
+// "green only" shows a coin while its profit is confirmed, and a few seconds after so that it does not blink
+const lastG={},none=el('p','mute none'),greens=()=>CK.filter(c=>rows[c].r?.sure||Date.now()-(lastG[c]||0)<4e3);let shownG='';
+const order=()=>{if(openCoin||Date.now()-touched<2500)return;shownG=greens().join();const l=[...CK].sort((a,b)=>{const x=rows[a].r,y=rows[b].r;return(y?1:0)-(x?1:0)||(x?(y.sure?1:0)-(x.sure?1:0)||y.net-x.net:0)});
+  const G=new Set(greens()),show=S.g?l.filter(c=>G.has(c)):all?l:l.slice(0,12),kids=[...$('list').children],now=kids.map(e=>e.dataset.c||'').join();if(kids.length&&now===show.join())return;$('list').replaceChildren(...show.length?show.map(c=>{rows[c].b.dataset.c=c;return rows[c].b}):[none])};
 const toggle=c=>{const was=openCoin;if(!rows[c].b.isConnected)return;if(was){rows[was].b.setAttribute('aria-expanded','false');det.box.remove()}openCoin=was===c?'':c;if(openCoin){rows[c].b.setAttribute('aria-expanded','true');det.fresh(c);rows[c].b.after(det.box);render()}else{touched=0;order()}};
 
 /* ---------- the open coin: every venue, every cost ---------- */
@@ -417,21 +420,25 @@ const drawCoin=(c,rs,r)=>{const u=det,P=PX[c],live=Object.keys(P),pr=live.filter
 
 /* ---------- headline, alerts, log ---------- */
 const TITLE=document.title;
-let hist=[],log=[],ac=null,beeped=0;
+let hist=[],ac=null,beeped=0;
+let log=(store.get('log',[])||[]).filter(o=>o&&NAME[o.c]&&V[o.r?.x]&&V[o.r?.y]&&o.t>Date.now()-14*864e5&&isFinite(o.max));
+const keepLog=()=>store.set('log',log.map(o=>({c:o.c,t:o.t,r:{x:o.r.x,y:o.r.y},max:o.max,end:o.end,ms:o.ms})));
+const when=t=>{const d=new Date(t);return(d.toDateString()===new Date().toDateString()?'':two(d.getDate())+'/'+two(d.getMonth()+1)+' ')+clock(t)};
 const beep=()=>{if(!S.snd)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch{}};
-const verdict=r=>{const win=r?.sure,wait=r&&!win&&r.net>least();$('vd').classList.toggle('win',!!win);document.title=win?'قازانج '+sg(r.net)+' USDT':TITLE;const L=$('vp').children,b=$('bn');
+const verdict=r=>{const win=r?.sure,idle=S.g&&r&&!win&&!(r.net>least()),wait=r&&!win&&r.net>least();$('vd').classList.toggle('win',!!win);document.title=win?'قازانج '+sg(r.net)+' USDT':TITLE;const L=$('vp').children,b=$('bn');
   if(!r){$('vh').textContent='نرخەکان وەردەگیرێن';L[0].textContent='چەند چرکەیەک چاوەڕێ بکە.';L[1].textContent=L[2].textContent='';b.className='n mute';b.firstChild.data='–';b.lastChild.textContent='USDT';return}
+  if(idle){const o=log[0];$('vh').textContent='ئێستا قازانج نییە';L[0].textContent='چاوەڕێی دەرفەتە لە '+CK.length+' کۆیندا.';L[1].textContent=o?'دوا دەرفەت: '+o.c+'، '+when(o.t):'';o?L[2].replaceChildren('لە '+V[o.r.x].n+' بۆ '+V[o.r.y].n+'، ',el('span','n',sg(o.max)+' USDT')):L[2].replaceChildren('هێشتا هیچ دەرفەتێک تۆمار نەکراوە.');b.firstChild.data=String(log.length);b.lastChild.textContent='دەرفەتی تۆمارکراو';b.className='n wait';return}
   $('vh').textContent=win?'دەرفەتێک هەیە':wait?'دەرفەتێک دەپشکنرێت':'ئێستا قازانج نییە';
   L[0].textContent=win?'قازانج دوای هەموو کرێکان:':wait?'چەند چرکەیەک چاوەڕێ بکە:':'نزیکترین کۆین لە قازانج:';
   L[1].textContent=(MAJ.includes(r.c)?NAME[r.c]:r.c)+'، لە '+V[r.x].n+' بۆ '+V[r.y].n;
   L[2].replaceChildren(el('span','n',nf(S.amt,0)),' USDT دوای کرێ دەبێتە ',el('span','n',nf(S.amt+r.net)));
   b.firstChild.data=sg(r.net);b.lastChild.textContent='USDT ('+sg(r.pc,3)+'%)';b.className='n'+(win?'':' wait')};
 // every confirmed opportunity is written down once per coin: its best route, and how long it was in profit altogether
-const note=l=>{const n=Date.now();for(const r of l){let o=log.find(x=>x.c===r.c&&n-x.end<9e4);if(!o){log.unshift(o={c:r.c,t:r.t0,r,max:r.net,end:r.t0,ms:0});log.length=Math.min(log.length,40);if(n-beeped>4e3){beeped=n;beep()}}
-  o.ms+=n-o.end<4500?n-o.end:0;o.end=n;if(r.net>o.max){o.max=r.net;o.r=r}}};
+let logDirty=true;const note=l=>{const n=Date.now();for(const r of l){let o=log.find(x=>x.c===r.c&&n-x.end<9e4);if(!o){log.unshift(o={c:r.c,t:r.t0,r,max:r.net,end:r.t0,ms:0});log.length=Math.min(log.length,100);if(n-beeped>4e3){beeped=n;beep()}}
+  o.ms+=n-o.end<4500?n-o.end:0;o.end=n;if(r.net>o.max){o.max=r.net;o.r=r}}if(l.length)logDirty=true};
 const span=ms=>{const s=Math.max(1,Math.round(ms/1e3));return s<60?s+' چرکە':Math.floor(s/60)+' خولەک'+(s%60?' و '+s%60+' چرکە':'')};
-const drawLog=()=>{const u=$('log');if(!log.length){u.replaceChildren(el('li','mute','هێشتا هیچ ڕێگایەک دوای کرێکان قازانجی نەکردووە.'));return}
-  u.replaceChildren(...log.map(o=>{const l=el('li'),a=el('span','lg'),h=el('span','',o.c+' لە '+V[o.r.x].n+' بۆ '+V[o.r.y].n),d=el('small','mute');d.append(el('span','n',clock(o.t)),'، '+span(o.ms)+' لە قازانجدا بوو');a.append(h,d);l.append(a,el('span','n up',sg(o.max)));return l}))};
+const drawLog=()=>{if(!logDirty)return;logDirty=false;keepLog();const u=$('log');$('lc').hidden=!log.length;$('ln').textContent=log.length?log.length+' دەرفەت، لەم ئامێرەدا هەڵگیراون.':'';if(!log.length){u.replaceChildren(el('li','mute','هێشتا هیچ ڕێگایەک دوای کرێکان قازانجی نەکردووە.'));return}
+  u.replaceChildren(...log.map(o=>{const l=el('li'),a=el('span','lg'),h=el('span','',o.c+' لە '+V[o.r.x].n+' بۆ '+V[o.r.y].n),d=el('small','mute');d.append(el('span','n',when(o.t)),'، '+span(o.ms)+' لە قازانجدا بوو');a.append(h,d);l.append(a,el('span','n up',sg(o.max)));return l}))};
 const NS='http://www.w3.org/2000/svg',sv=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const i in a)e.setAttribute(i,a[i]);if(x!=null)e.textContent=x;return e};
 const plot=()=>{const g=$('plot'),W=g.clientWidth,H=g.clientHeight;g.replaceChildren();if(!W||hist.length<2)return;g.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const v=hist.map(p=>p[1]),mx=Math.max(...v),R=step('p',Math.max(...v.map(Math.abs),.05)),up=mx>0,hi=up?R:R*.12,lo=-R,t0=hist[0][0],t1=hist.at(-1)[0],tw=[3e5,9e5,36e5,108e5,432e5,1728e5].find(x=>x>=t1-t0)||t1-t0,te=t0+tw,X=t=>2+(t-t0)/tw*(W-12),Y=y=>14+(hi-y)/(hi-lo)*(H-44),z=Y(0);
@@ -446,10 +453,12 @@ const controls=()=>{
   seg('mode',[['move','کڕین، ناردن، فرۆشتن'],['both','پارە لە هەردوو لا']],S.mode,k=>{S.mode=k;reset()});
   seg('cut',[[false,'ئاسایی'],[true,'داشکێنراو']],S.cut,k=>{S.cut=k;reset();fees()});
   seg('snd',[[true,'بە دەنگ'],[false,'بێ دەنگ']],S.snd,k=>{S.snd=k;if(k)beep()});
+  seg('flt',[[true,'تەنها سەوز'],[false,'هەموو']],S.g,k=>{if(openCoin)toggle(openCoin);S.g=k;touched=0;$('list').replaceChildren();setTimeout(order)});
+  $('ld').textContent=S.g?'تەنها ئەو کۆینانە دەردەکەون کە ئێستا دوای هەموو کرێکان قازانجیان هەیە. ژمارەکە قازانجە بە USDT، و لە ژێریدا جیاوازیی ئێستا / ئەو جیاوازییەی پێویستە.':'سەوز واتە ئێستا قازانجی هەیە. ئەوانی تر واتە چاوەڕێ بکە: ژمارەکە پێشانی دەدات ئەگەر ئێستا بیکەیت چەند زەرەر دەکەیت. لە ژێریدا جیاوازیی ئێستا / ئەو جیاوازییەی پێویستە.';none.textContent='ئێستا هیچ کۆینێک سەوز نییە. کاتێک یەکێک قازانجی هەبوو، خۆی لێرە دەردەکەوێت.';
   seg('num',[[10,'10'],[25,'25'],[50,'50']],S.n,k=>{if(openCoin)toggle(openCoin);S.n=k;CK=ALL.slice(0,k);reset();wire();touched=0});
   const flip=l=>{S.on=l;reset();save();wire();controls();render()},ab=el('button','all','هەموو');ab.setAttribute('aria-pressed',S.on.length===MAIN.length);ab.onclick=()=>flip([...MAIN]);
   $('ven').replaceChildren(ab,...MAIN.map(v=>{const b=el('button');b.dataset.v=v;b.append(dot(v),V[v].n);b.setAttribute('aria-pressed',S.on.includes(v));b.onclick=()=>flip(S.on.includes(v)?S.on.filter(x=>x!==v):MAIN.filter(x=>x===v||S.on.includes(x)));return b}));
-  $('vs').textContent='پلاتفۆرمەکان و دەنگ ('+S.on.length+' لە '+MAIN.length+' داگیرساون)';$('more').hidden=all||CK.length<=12;$('more').textContent='هەموو '+CK.length+' کۆینەکە پیشان بدە';
+  $('vs').textContent='پلاتفۆرمەکان و دەنگ ('+S.on.length+' لە '+MAIN.length+' داگیرساون)';$('more').hidden=S.g||all||CK.length<=12;$('list').classList.toggle('g',S.g);$('more').textContent='هەموو '+CK.length+' کۆینەکە پیشان بدە';
   $('hint').textContent=S.mode==='move'?'کۆینەکە لە هەرزانترین شوێن دەکڕیت، دەینێریت بۆ گرانترین شوێن و دەیفرۆشیت. نرخەکە لە کاتی ناردندا دەگۆڕێت.':'پێشوەختە USDT لە یەکێکیان و کۆین لە ئەوی تریان دادەنێیت، و لە هەمان چرکەدا لێرە دەکڕیت و لەوێ دەفرۆشیت. کرێی گەڕاندنەوەی کۆینەکە دواتر، لە ئەنجامەکەدا هەیە.';
   $('chint').textContent=S.cut?'تەنها ئەگەر BNB، MNT، BGB، GT یان MXـت هەیە و کرێی پێ دەدەیت.':'MEXC USDC واتە لە MEXC بە USDC مامەڵە دەکەیت: کرێکەی 0%ـە.'};
 $('more').onclick=()=>{all=true;touched=0;controls();order()};
@@ -457,6 +466,7 @@ for(const e of['pointerdown','wheel'])$('list').addEventListener(e,()=>{touched=
 $('amt').value=nf(S.amt,0);$('amt').oninput=e=>{const v=digits(e.target.value);if(v>=10&&v<=1e6){S.amt=v;reset();save();wire();for(const c of MAJ)bk.metamask[c].t=0;render()}};$('amt').onblur=()=>{$('amt').value=nf(S.amt,0)};
 const fees=()=>{const c=$('wc').value||'BTC';$('fees').tBodies[0].replaceChildren(...VK.filter(v=>has(v,c)).map(v=>{const r=el('tr');r.append(el('td','',V[v].n),...[[taker(v),y=>{S.tk[v]=y},'کرێی مامەڵە'],[wfee(v,c),y=>{S.wd[v+' '+c]=y},'ناردنی '+c]].map(([x,set,l],i)=>{const t=el('td'),n=el('input');n.value=x;n.inputMode='decimal';n.setAttribute('aria-label',V[v].n+' '+l);if(i&&(v==='mexcu'||v==='metamask'&&c==='BTC'))n.disabled=true;n.oninput=()=>{const y=digits(n.value);if(y>=0&&n.value.trim()){set(y);reset();save();render()}};t.append(n);return t}));return r}))};
 $('wc').replaceChildren(...ALL.map(c=>{const o=el('option','',c);o.value=c;return o}));$('wc').onchange=fees;
+$('lc').onclick=()=>{log=[];logDirty=true;drawLog();render()};
 $('rf').onclick=()=>{S.tk={};S.wd={};save();fees();render()};
 const status=()=>{const up=S.on.filter(v=>CK.some(c=>bk[v][c]?.ok)),a=el('span');a.append(el('span','n',up.length+' / '+S.on.length),' پلاتفۆرم زیندوون');$('st').replaceChildren(a);
   if(performance.now()>9e3)for(const b of $('ven').querySelectorAll('[data-v]'))b.classList.toggle('dead',S.on.includes(b.dataset.v)&&!up.includes(b.dataset.v))};
@@ -466,10 +476,10 @@ let lastB=0;setInterval(()=>{const k=(bytes-lastB)/1024/5;lastB=bytes;$('net').t
 let due=0,lastPlot=0,lastSt=0,lastOrd=0;
 const render=()=>{due=0;const t=Date.now(),A=CK.map(c=>{watch(c);price(c);return[c,routes(c)]});confirm(A.flatMap(x=>x[1]));let top=null;const mains=[];
   for(const[c,rs0]of A){const rs=rs0.filter(r=>!r.old);for(const r of rs)if(!top||r.net>top.net)top=r;rs.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||(b.sp>1?1:0)-(a.sp>1?1:0)||(a.sp>1?b.net-a.net:b.sp-a.sp||b.net-a.net));const r=keep(c,rs);if(r)mains.push(r);drawRow(c,r);if(c===openCoin)drawCoin(c,rs,r)}
-  note(mains.filter(r=>r.sure));verdict(keep('all',mains.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||b.net-a.net),1));
+  for(const r of mains)if(r.sure)lastG[r.c]=t;note(mains.filter(r=>r.sure));verdict(keep('all',mains.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||b.net-a.net),1));
   if(top&&(!hist.length||t-hist.at(-1)[0]>1500)){hist.push([t,top.pc]);if(hist.length>1200)hist=hist.filter((_,i)=>i%2)}
   if(t-lastOrd>(performance.now()<15e3?1500:6e3)||!$('list').children.length){lastOrd=t;order()}
-  if(t-lastPlot>1500){lastPlot=t;plot();drawLog()}if(t-lastSt>1e3){lastSt=t;status()}};
+  if(S.g&&greens().join()!==shownG)order();if(t-lastPlot>1500){lastPlot=t;plot();drawLog()}if(t-lastSt>1e3){lastSt=t;status()}};
 function soon(){if(!due)due=setTimeout(render,350)}
 wire();controls();fees();status();drawLog();render();setInterval(soon,2e3);const ro=new ResizeObserver(plot);ro.observe($('plot'));
 self.arb={stuck,UB,LIVE,usdc,log,taker,wfee,home,VK,bk,route,routes,S,conn,PX,shut,rows,closed,late,get CK(){return CK}};
