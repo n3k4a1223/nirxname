@@ -168,8 +168,8 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
     <li>ئەم پەڕەیە تەنها دەژمێرێت. هیچ کڕین، فرۆشتن یان ناردنێک ناکات و هیچ کلیلێکی API داوا ناکات.</li>
     <li>پەڕەکە تەنها کاتێک سەوز دەبێت کە قازانجەکە لانیکەم 3 چرکە بەردەوام بێت و هەردوو نرخەکە تازە بن. ئەمە دڵنیایی نییە کە تۆ بتوانیت بەو نرخە بیکەیت.</li>
     <li>کاتێک کۆینەکە دەنێریت، نرخ دەگۆڕێت. ناردن لە چەند چرکەیەکەوە تا 60 خولەک دەخایەنێت.</li>
-    <li>جیاوازیی گەورە زۆرجار تەڵەیە: واتە ناردنی کۆینەکە داخراوە. دۆخی ناردن لە Gate و Bitget بە زیندوویی دەپشکنرێت. بۆ شوێنەکانی تر، پێش کڕین خۆت لە ئەپەکەیان بیپشکنە.</li>
-    <li>ئەگەر نرخی پلاتفۆرمێک بەردەوام لە ئەوانی تر جیاواز بێت، «بەردەوام جیاوازە»ی لەسەر دەنووسرێت و وەک دەرفەت ناژمێردرێت.</li>
+    <li>جیاوازیی گەورە زۆرجار تەڵەیە: واتە ناردنی کۆینەکە داخراوە. دۆخی ناردن لە Gate و Bitget بە زیندوویی دەپشکنرێت (Bitfinex لە 24ی 12). بۆ شوێنەکانی تر، پێش کڕین خۆت لە ئەپەکەیان بیپشکنە.</li>
+    <li>جیاوازییەک کە پێش کردنەوەی پەڕەکە هەبووە، یان زیاتر لە خولەکێک بمێنێتەوە، وەک دەرفەت ناژمێردرێت و «بەردەوام جیاوازە»ی لەسەر دەنووسرێت. ئەگەر بەڕاستی قازانجی هەبوایە، بۆتەکان لە چەند چرکەیەکدا دایاندەخست.</li>
     <li>KuCoin و HTX تەنها بۆ پیشاندانن. یەکێتی ئەوروپا سزای خستوونەتە سەر، و <a href="https://bsc.news/news/binance-bybit-block-kucoin-kcs-transfers">Binance و Bybit گواستنەوە لەگەڵ KuCoin</a> و <a href="https://theblock.co/news/regulation/2026-08-14-binance-block-transactions-htx-10-other-exchanges-eu-russia-sanctions-411858">Binance گواستنەوە لەگەڵ HTX</a> ڕادەگرن.</li>
     <li>Kraken، Coinbase، Crypto.com، Bitstamp و MetaMask تەنها بۆ کۆینە گەورەکان دەخوێنرێنەوە، چونکە کرێیان بەرزە.</li>
     <li>نرخەکان بۆ ئەو بڕە پارەیەن کە نووسیوتە. نرخی MetaMask کرێی 0.875%ی خۆی تێدایە، و BTC لەوێ WBTCـیە.</li>
@@ -228,7 +228,8 @@ const buyFill=(a,usdt)=>{let left=usdt,q=0;for(const[p,s]of a){const c=p*s;if(c>
 const sellFill=(b,qty)=>{let left=qty,u=0;for(const[p,s]of b){if(s>=left)return u+left*p;u+=s*p;left-=s}return null};
 
 /* ---------- wallets: a coin whose deposits or withdrawals are closed shows gaps nobody can use ---------- */
-const shut={};                                                               // 'gate GALA' -> true
+// Bitfinex publishes this too, but not to web pages: read by hand on 24 Dec 2026
+const shut={'bitfinex DOGE':true,'bitfinex ZEC':true};                                                               // 'gate GALA' -> true
 const closed=(v,c)=>shut[v+' '+c]||(shut['gate '+c]&&shut['bitget '+c]);
 
 /* ---------- what this amount really costs and brings on each venue ---------- */
@@ -248,7 +249,9 @@ const route=(c,x,y)=>{
 // a gap that lasts for most of a minute is not an opportunity: it usually means transfers are blocked. More than 2% is a different coin or a closed wallet
 const odd=new Map,late=(v,c)=>odd.has(v+c)&&Date.now()-odd.get(v+c)>45e3;
 const watch=c=>{const vs=VK.filter(v=>v!=='metamask'&&has(v,c)&&S.on.includes(v)&&bk[v][c].ok),m=vs.filter(v=>!CUT[v]).map(v=>(bk[v][c].a[0][0]+bk[v][c].b[0][0])/2).sort((a,b)=>a-b),mid=m[m.length>>1],lim=MAJ.includes(c)?.0012:.0025;
-  for(const v of VK){const k=v+c;if(m.length<4||!vs.includes(v)){odd.delete(k);continue}const d=Math.max(bk[v][c].b[0][0]/mid-1,1-bk[v][c].a[0][0]/mid);if(d>.02)odd.set(k,0);else if(d>lim){if(!odd.has(k))odd.set(k,Date.now())}else if(d<lim*.7)odd.delete(k)}};
+  for(const v of VK){const k=v+c;if(m.length<4||!vs.includes(v)){odd.delete(k);continue}const d=Math.max(bk[v][c].b[0][0]/mid-1,1-bk[v][c].a[0][0]/mid);if(d>.02)odd.set(k,0);else if(d>lim){if(!odd.has(k))odd.set(k,Date.now())}else if(d<(odd.get(k)===0?.0004:lim*.7))odd.delete(k)}};
+// of two venues, the one that stands further from the others is the odd one
+const blame=(c,x,y)=>{const mid=v=>(bk[v][c].a[0][0]+bk[v][c].b[0][0])/2,m=Object.keys(PX[c]).filter(v=>v!=='metamask'&&!CUT[v]).map(mid).sort((a,b)=>a-b),q=m[m.length>>1];if(m.length>3)odd.set((Math.abs(mid(x)/q-1)>Math.abs(mid(y)/q-1)?x:y)+c,0)};
 const routes=c=>{const o=[],vs=Object.keys(PX[c]);for(const x of vs)for(const y of vs){const r=route(c,x,y);if(r)o.push(r)}return o};
 
 /* ---------- live feeds ---------- */
@@ -345,9 +348,13 @@ const sc={},LEVEL=[1,2,5],step=(k,v)=>{const e=10**Math.floor(Math.log10(Math.ma
 // prices tie and swap by cents many times a second: hold the shown pair for a moment while it is as good as equal
 const kept={},keep=(k,rs,byNet)=>{const b=rs[0],o=kept[k],t=Date.now();if(!b){delete kept[k];return null}const now=o&&rs.find(r=>r.k===o.k),near=now&&(byNet||b.sure?b.net-now.net<S.amt*2e-4&&t-o.t<5e3:b.sp-now.sp<3e-5&&t-o.t<1500);
   if(now&&!!now.sure===!!b.sure&&near)return now;if(!now||now.k!==b.k||t-o.t>=1500)kept[k]={k:b.k,t};return b};
-// a profit counts only after it has held for 3 s on fresh prices from both sides
-const pos=new Map;
-const confirm=all=>{const n=Date.now(),k=new Set;for(const r of all)if(r.net>0&&r.age<3500){k.add(r.k);if(!pos.has(r.k))pos.set(r.k,n);r.t0=pos.get(r.k);if(!asked[r.c])ask(r.c);r.sure=n-r.t0>=3000&&(asked[r.c]===1||n-asked[r.c]>6e3)}for(const x of pos.keys())if(!k.has(x))pos.delete(x)};
+// a profit counts only if it appeared while we were watching, has held for 3 s on fresh prices from both sides, and has not been there for
+// a minute: a gap that was already there when the page opened, or that nobody closes, is one that nobody can close
+const pos=new Map,met=new Map;
+const confirm=all=>{const n=Date.now();for(const r of all){const was=met.get(r.k);met.set(r.k,n);if(!(r.net>0&&r.age<3500))continue;let e=pos.get(r.k);if(!e)pos.set(r.k,e={t:n,s:n,last:n,old:!was||n-was>1e4});
+    if(n-e.last>1e3)e.s=n;e.last=n;if(!e.old&&n-e.t>6e4)e.old=true;if(e.old){r.old=true;blame(r.c,r.x,r.y);continue}
+    if(!asked[r.c])ask(r.c);r.t0=e.t;r.sure=n-e.s>=3000&&(asked[r.c]===1||n-asked[r.c]>6e3)}
+  for(const[k,e]of pos)if(n-e.last>15e3)pos.delete(k)};
 
 /* ---------- the list: one line per coin ---------- */
 const rows={};let openCoin='',all=false,touched=0;
@@ -406,7 +413,7 @@ const plot=()=>{const g=$('plot'),W=g.clientWidth,H=g.clientHeight;g.replaceChil
     sv('text',{x:0,y:H-6,direction:'ltr'},clock(t0)),sv('text',{x:W,y:H-6,'text-anchor':'end',direction:'ltr'},clock(te)),sv('text',{x:0,y:Math.min(H-26,Math.max(z+20,Y(mx)-9)),direction:'ltr'},'max '+sg(mx,3)+'%'))};
 
 /* ---------- controls ---------- */
-const reset=()=>{hist=[];pos.clear()};
+const reset=()=>{hist=[];pos.clear();met.clear();for(const[k,t]of odd)if(t===0)odd.delete(k)};
 const seg=(id,o,cur,fn)=>$(id).replaceChildren(...o.map(([k,l])=>{const b=el('button','',l);b.setAttribute('aria-pressed',k===cur);b.onclick=()=>{fn(k);save();controls();render()};return b}));
 const controls=()=>{
   seg('mode',[['move','کڕین، ناردن، فرۆشتن'],['both','پارە لە هەردوو لا']],S.mode,k=>{S.mode=k;reset()});
@@ -429,7 +436,7 @@ let lastB=0;setInterval(()=>{const k=(bytes-lastB)/1024/5;lastB=bytes;$('net').t
 /* ---------- main loop ---------- */
 let due=0,lastPlot=0,lastSt=0,lastOrd=0;
 const render=()=>{due=0;const t=Date.now(),A=CK.map(c=>{watch(c);price(c);return[c,routes(c)]});confirm(A.flatMap(x=>x[1]));let top=null;const mains=[];
-  for(const[c,rs]of A){for(const r of rs)if(!top||r.net>top.net)top=r;rs.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||(a.sure?b.net-a.net:b.sp-a.sp||b.net-a.net));const r=keep(c,rs);if(r)mains.push(r);drawRow(c,r);if(c===openCoin)drawCoin(c,rs,r)}
+  for(const[c,rs0]of A){const rs=rs0.filter(r=>!r.old);for(const r of rs)if(!top||r.net>top.net)top=r;rs.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||(a.sure?b.net-a.net:b.sp-a.sp||b.net-a.net));const r=keep(c,rs);if(r)mains.push(r);drawRow(c,r);if(c===openCoin)drawCoin(c,rs,r)}
   note(mains.filter(r=>r.sure));verdict(keep('all',mains.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||b.net-a.net),1));
   if(top&&(!hist.length||t-hist.at(-1)[0]>1500)){hist.push([t,top.pc]);if(hist.length>1200)hist=hist.filter((_,i)=>i%2)}
   if(t-lastOrd>(performance.now()<15e3?1500:6e3)||!$('list').children.length){lastOrd=t;order()}
