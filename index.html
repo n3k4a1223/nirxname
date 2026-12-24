@@ -20,6 +20,7 @@ h2{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.25}
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit}
 html,button,input,a{touch-action:manipulation}
+html{overflow-x:clip}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .w{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
@@ -42,7 +43,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .off{opacity:.45}
 .big{padding-block:clamp(16px,4vw,44px) clamp(26px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end}
 .big h2{font-size:clamp(30px,8.4vw,72px);font-weight:900;line-height:1.15;white-space:nowrap}
-.big p{font-size:17px;margin-top:10px}.big p span.l{display:block;white-space:nowrap;min-height:1.6em}.big p .r{font-size:19px;font-weight:700}
+.big p{font-size:clamp(14px,4.5vw,17px);margin-top:10px}.big p span.l{display:block;white-space:nowrap;min-height:1.6em}.big p .r{font-size:clamp(16px,5vw,19px);font-weight:700}
 #bn{font-size:clamp(40px,8vw,84px);font-weight:800;line-height:1}
 #bn small{display:block;font-size:16px;font-weight:400;margin-top:8px}
 @media(max-width:760px){.big{grid-template-columns:minmax(0,1fr)}}
@@ -83,7 +84,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .wf .t i{position:absolute;top:0;height:8px;transition:left .25s,width .25s}
 .wf .sum{border-bottom:0;padding-top:14px;font-size:20px;font-weight:800;align-items:baseline}
 .wf .sum .n{font-size:26px;font-weight:800}
-.alt{min-height:1.6em;white-space:nowrap;font-size:15px}.ghost{visibility:hidden}
+.alt{min-height:1.6em;white-space:nowrap;overflow:hidden;font-size:clamp(12px,3.9vw,15px)}.ghost{visibility:hidden}
 .need{margin-top:6px;min-height:3.2em;color:var(--mute);font-size:15px}
 @media(max-width:860px){.coin{grid-template-columns:minmax(0,1fr)}.coin>h2{order:-2}.rt{order:-1}}
 
@@ -313,11 +314,11 @@ const drawCoin=(c,rs)=>{const u=ui[c],P=PX[c],live=Object.keys(P),pr=live.filter
   u.kl.textContent=low||!r?'لێرە بکڕە، هەرزانترینە':'لێرە بکڕە';u.kh.textContent=low||!r?'لێرە بیفرۆشە، گرانترینە':'لێرە بیفرۆشە';tag(u.lo,r?.x,r&&P[r.x].a);tag(u.hi,r?.y,r&&P[r.y].b);u.wf.classList.toggle('ghost',!r);
   if(!r){u.need.textContent=live.filter(v=>P[v].use).length<2&&!live.some(v=>P[v].thin)?'لانیکەم دوو پلاتفۆرم پێویستن.':'بڕەکە لەوە زۆرترە کە لە بازاڕەکاندا دیارە، کەمتر بنووسە.';u.alt.textContent='';return null}
   const al=rs.filter(x=>x.sp>1).reduce((m,x)=>!m||x.net>m.net?x:m,null);
-  if(al&&al.k!==r.k&&al.net>r.net+.05)u.alt.replaceChildren('بەهۆی کرێی کەمترەوە: '+V[al.x].n+' بۆ '+V[al.y].n+'، ',el('span','n',sg(al.net)));else u.alt.textContent='';
+  if(al&&al.k!==r.k&&al.net>r.net+.05)u.alt.replaceChildren('باشترین دوای کرێ: '+V[al.x].n+' بۆ '+V[al.y].n+'، ',el('span','n',sg(al.net)));else u.alt.textContent='';
   const m=step('w'+c,Math.max(Math.abs(r.gap),r.fb+r.mv+r.fs+r.gas,.01));let at=0;
   for(const k of['gap','fb','mv','fs']){const v=k==='gap'?r.gap:k==='mv'?-r.mv-r.gas:-r[k],o=u.L[k];put(o.x,Math.abs(v)<.005?'0.00':sg(v));o.x.className='n '+(Math.abs(v)<.005?'mute':v>=0?'up':'down');const span=2*m,x0=(Math.min(at,at+v)+m)/span*100;o.bar.style.left=x0+'%';o.bar.style.width=Math.abs(v)/span*100+'%';o.bar.style.background=v>=0?'var(--up)':'var(--down)';at+=v}
   put(u.L.net.x,sg(r.net)+' USDT');u.L.net.x.className='n '+(r.net>=0?'up':'down');
-  u.need.replaceChildren('بۆ ئەوەی قازانج بکات، دەبێت جیاوازی نرخ لە ',el('span','n',nf(r.need,2)+'%'),' زیاتر بێت. ئێستا ',el('span','n',nf(r.gap/S.amt*100,3)+'%'),'ـە.');return r};
+  u.need.replaceChildren('بۆ ئەوەی قازانج بکات، دەبێت جیاوازی نرخ لە ',el('span','n',nf(r.need,2)+'%'),' زیاتر بێت. ئێستا ',el('span','n',(r.gap/S.amt<-5e-6?'−':'')+nf(Math.abs(r.gap/S.amt*100),3)+'%'),'ـە.');return r};
 
 let hist=[],log=[],cur=null,ac=null;
 const beep=()=>{if(!S.snd)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch{}};
