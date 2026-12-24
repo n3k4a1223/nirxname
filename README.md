@@ -1,9 +1,5 @@
-# نرخنامە
+# جیاوازی
 
-پەڕەیەکی نرخی ڕاستەوخۆی زێڕ، زیو، کانزاکان و دراوەکان بە دینار و دۆلار. تەنها پیشاندانە، هیچ کڕین و فرۆشتنێکی تێدا نییە.
+سکانەری جیاوازی نرخی BTC و ETH و SOL لە نێوان OKX، Binance، Coinbase، Kraken و MetaMask، دوای لێدەرکردنی کرێی مامەڵە، ناردن و تۆڕ.
 
-وێبسایت: https://n3k4a1223.github.io/nirxname/
-
-هەموو شتێک لە `index.html`ـدایە و پێویستی بە سێرڤەر یان کلیلی API نییە.
-
-سەرچاوەکان: OKX، gold-api.com، Kraken، Coinbase، priceto.day، Bonbast archive، IQWealth، Exchange API.
+تەنها دەژمێرێت. هیچ مامەڵەیەک ناکات و پێویستی بە کلیلی API نییە. هەموو شتێک لە `index.html`ـدایە.

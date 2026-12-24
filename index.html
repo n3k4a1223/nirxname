@@ -3,1117 +3,270 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نرخنامە</title>
-<meta name="claude:search" content="A live Kurdish (Sorani) price board for gold, silver, platinum, palladium, copper and 30 currencies, in Iraqi dinars and US dollars. A moving ticker, a big price whose digits roll on each change, a chart that grows with the market, gold by karat, a searchable currency table and a calculator. Display only, no trading. The top field takes the colour of the chosen metal or banknote. Like a bourse board or gold price site.">
-<meta name="description" content="نرخی ڕاستەوخۆی زێڕ، زیو، کانزاکان و دراوەکان بە دینار و دۆلار">
-<meta name="theme-color" content="#0c0c0c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23edb72c' d='M0 0h32v32H0z'/%3E%3Cpath d='M4 22l7-8 5 5 11-12' fill='none' stroke='%230c0c0c' stroke-width='4'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Beiruti:wght@400..900&family=Vazirmatn:wght@400..800&display=swap" rel="stylesheet">
+<title>جیاوازی: نرخی BTC و ETH و SOL لە نێوان بازاڕەکان</title>
+<meta name="description" content="جیاوازی نرخی بیتکۆین، ئیسیریۆم و سۆلانا لە OKX، Binance، Coinbase، Kraken و MetaMask، دوای لێدەرکردنی هەموو کرێکان">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23101010' d='M0 0h32v32H0z'/%3E%3Cpath d='M6 21h11V11h9' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--f:#edb72c;--bg:#fff;--ink:#0c0c0c;--mute:#5c5c59;--rule:#d5d5d1;--soft:#f1f1ef;--up:#0a7a3c;--down:#c2271b;--fu:#bfe6cd;--fd:#f6c9c4}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1c1b;--ink:#f1f1ee;--mute:#a9a9a3;--rule:#3b3b38;--soft:#272725;--up:#55c785;--down:#ff8172;--fu:#1f5a38;--fd:#6e2a22}}
+:root{color-scheme:light dark;--bg:#fff;--ink:#101010;--mute:#5b5b58;--rule:#d9d9d5;--field:#e2e2dd;--up:#08743a;--down:#bd2419;--win:#35d07f;--fu:#c4ecd3;--fd:#f7cdc8}
+@media(prefers-color-scheme:dark){:root{--bg:#191919;--ink:#f2f2ef;--mute:#a8a8a2;--rule:#3a3a38;--field:#2a2a28;--up:#58cf8c;--down:#ff8375;--fu:#1f5a38;--fd:#6e2a22}}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:Beiruti,Vazirmatn,Tahoma,sans-serif;font-weight:700;line-height:1.1;margin:0;word-spacing:.14em}
-h2{font-size:clamp(30px,4.4vw,44px)}
-h2 small,.big small{word-spacing:0;white-space:nowrap;display:inline-block}
-p{margin:0}
+h1,h2,p{margin:0}
+h1{font-size:24px;font-weight:900}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.25}
 [hidden]{display:none!important}
-button,input,select{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
-.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
-.sec{padding-block:clamp(40px,6vw,76px)}
+.w{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
+.sec{padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--rule)}
 .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
 .up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}
-.seg{display:inline-flex;border:1.5px solid currentColor}
-.seg button{min-height:44px;padding:0 14px;border-inline-start:1.5px solid currentColor;white-space:nowrap}
+.seg{display:inline-flex;border:1.5px solid var(--ink)}
+.seg button{min-height:46px;padding:0 14px;border-inline-start:1.5px solid var(--ink)}
 .seg button:first-child{border:0}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-table{border-collapse:collapse;width:100%}
 @keyframes fu{from{background:var(--fu)}}@keyframes fd{from{background:var(--fd)}}
-.fu{animation:fu 1.1s}.fd{animation:fd 1.1s}
+.fu{animation:fu .9s}.fd{animation:fd .9s}
 
-#tape{background:#0c0c0c;color:#fff;overflow:hidden;height:44px}
-#tape .run{display:flex;width:max-content;animation:tape 90s linear infinite}
-#tape:hover .run{animation-play-state:paused}
-#tape .set{display:flex;flex:none}
-#tape button{height:44px;padding-inline:18px;display:flex;gap:9px;align-items:center;font-size:15px;white-space:nowrap}
-#tape button b{font-weight:600}
-#tape .up{color:#5fd08d}#tape .down{color:#ff8b7d}#tape .mute{color:#b9b9b4}
-#tape .fu,#tape .fd{animation:none}
-@keyframes tape{to{transform:translateX(50%)}}
+.verdict{background:var(--field);transition:background-color .4s}
+.verdict.win{background:var(--win);color:#101010;--ink:#101010;--mute:#1d3a2a;--up:#101010}
+.bar{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding-block:14px}
+#st{margin-inline-start:auto;font-size:14px;display:flex;gap:4px 14px;flex-wrap:wrap}
+#st span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;border:1px solid rgba(127,127,127,.5)}
+.off{opacity:.45}
+.big{padding-block:clamp(16px,4vw,44px) clamp(26px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end}
+.big h2{font-size:clamp(38px,7vw,72px);font-weight:900;line-height:1.1}
+.big p{font-size:18px;margin-top:12px;max-width:56ch}
+#bn{font-size:clamp(40px,8vw,84px);font-weight:800;line-height:1}
+#bn small{display:block;font-size:16px;font-weight:400;margin-top:8px}
+@media(max-width:760px){.big{grid-template-columns:minmax(0,1fr)}}
 
-.hero{background:var(--f);color:#0c0c0c;color-scheme:light;--ink:#0c0c0c;--bg:var(--f);transition:background-color .35s}
-.top{display:flex;align-items:center;gap:8px 28px;padding-block:14px;flex-wrap:wrap}
-.top h1{font-size:30px;font-weight:800}
-.top nav{display:flex;gap:22px}
-.top nav a{color:inherit;text-decoration:none;padding-block:10px}
-.top nav a:hover{text-decoration:underline;text-underline-offset:6px}
-#st{margin-inline-start:auto;display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600}
-#st i{width:11px;height:11px;border:2px solid;border-radius:50%}
-#st.on i{background:currentColor;animation:beat 1.4s ease-out infinite}
-@keyframes beat{0%{box-shadow:0 0 0 0 rgba(12,12,12,.55)}80%,100%{box-shadow:0 0 0 11px rgba(12,12,12,0)}}
-.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px clamp(24px,5vw,72px);padding-block:clamp(8px,2vw,28px) clamp(20px,3vw,40px);align-items:stretch}
-.now{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.now h2{font-size:clamp(34px,5vw,56px);font-weight:800}
-.now h2 small{font:400 16px/1.4 Vazirmatn,Tahoma,sans-serif;margin-inline-start:8px}
-#px{font-size:clamp(60px,8.6vw,112px);font-weight:700;line-height:.95;letter-spacing:-.01em;word-spacing:0;display:flex;overflow:hidden;padding-block:.06em}
-#px i{font-style:normal;display:inline-block;text-align:center}
-#px .ru{animation:ru .42s cubic-bezier(.2,.8,.2,1)}#px .rd{animation:rd .42s cubic-bezier(.2,.8,.2,1)}
-@keyframes ru{from{transform:translateY(.75em);opacity:0}}@keyframes rd{from{transform:translateY(-.75em);opacity:0}}
-#ch{font-size:19px;font-weight:600}
-#eq{font-size:17px}
-#hl{font-size:15px;display:flex;gap:4px 18px;flex-wrap:wrap}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:12px}
-.plot{display:flex;flex-direction:column;gap:8px}
-.cw{position:relative}
-#chart{width:100%;height:clamp(230px,32vw,380px);display:block;touch-action:pan-y;cursor:crosshair}
-#chart text{font:600 14px Vazirmatn,Tahoma,sans-serif;fill:#0c0c0c;font-variant-numeric:tabular-nums}
-#pulse{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;background:#0c0c0c;pointer-events:none;transition:transform .3s;animation:beat 1.4s ease-out infinite}
-.under{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.under p{font-size:14px}
-#plates{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(142px,1fr);overflow-x:auto;scrollbar-width:none}
-#plates::-webkit-scrollbar{display:none}
-#plates button{background:var(--c);color:#0c0c0c;text-align:start;justify-items:start;padding:16px;display:grid;gap:1px;min-height:104px;align-content:start;outline-offset:-5px;--fu:rgba(255,255,255,.75);--fd:rgba(12,12,12,.28)}
-#plates button[aria-pressed=true]{box-shadow:inset 0 6px #0c0c0c}
-#plates b{font:700 22px/1.2 Beiruti,Vazirmatn,sans-serif}
-#plates b small{font:400 13px Vazirmatn,sans-serif;margin-inline-start:7px}
-#plates .p{font-size:17px;font-weight:600;padding-inline:4px;margin-inline:-4px}
-#plates .c{font-size:14px;color:inherit}
-@media(max-width:800px){.stage{grid-template-columns:minmax(0,1fr)}.top nav{order:3;width:100%;gap:20px;overflow-x:auto}.top nav a{flex:none;padding-block:6px}.ctl{margin-top:0;padding-top:4px}.seg button{padding:0 12px}}
+.ctl{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:end;padding-block:22px}
+.ctl>div>span,.ctl label>span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+#amt{width:130px;min-height:49px;border:1.5px solid var(--ink);background:var(--bg);padding:0 12px;font-size:18px;font-weight:600;border-radius:0;direction:ltr;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:46px;padding:0 13px;border:1.5px solid var(--rule);display:inline-flex;align-items:center;gap:8px;color:var(--mute)}
+.chips [aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.chips [aria-pressed=false]{text-decoration:line-through}
+#hint{padding-bottom:22px;color:var(--mute);max-width:78ch}
 
-#dinar{background:#0c0c0c;color:#fff;--ink:#fff;--bg:#0c0c0c;--mute:#b9b9b4}
-.dn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px clamp(28px,6vw,88px);align-items:center}
-.dn h2+p{margin-top:12px;max-width:52ch;color:var(--mute)}
-.bars{display:grid;gap:20px}
-.bars label,.bars .lb{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.bars .v{font:700 clamp(30px,5vw,46px)/1.1 Beiruti,Vazirmatn,sans-serif}
-#mk{width:4.1em;background:none;border:0;border-bottom:2px solid;padding:0;text-align:left;font:inherit;border-radius:0}
-.bar{height:14px;margin-top:8px;background:#fff;transition:width .5s}
-.bar.m{background:var(--f)}
-.dn .row{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin-top:24px}
-#rst,#grs{text-decoration:underline;text-underline-offset:5px;min-height:47px}
-@media(max-width:800px){.dn{grid-template-columns:minmax(0,1fr)}}
+.coin{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px clamp(28px,5vw,64px)}
+.coin>h2{grid-column:1/-1}
+.coin h2 small{font-size:16px;font-weight:400;color:var(--mute);margin-inline-start:8px}
+.lad{display:grid;gap:0}
+.lad .hd,.lad .rw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:2px 10px;align-items:baseline}
+.lad .hd{font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink);padding-bottom:6px}
+.lad .hd span+span,.lad .rw .p{text-align:left}
+.lad .rw{padding:11px 0 9px;border-bottom:1px solid var(--rule)}
+.lad .v{display:flex;align-items:center;gap:8px;font-weight:600}
+.lad .p{font-size:18px;font-weight:600;padding-inline:3px;direction:ltr}
+.lad .p.best{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.lad .p.best.b{text-decoration-color:var(--up)}.lad .p.best.s{text-decoration-color:var(--down)}
+.trk{grid-column:1/-1;position:relative;height:14px;direction:ltr}
+.trk::before{content:"";position:absolute;inset:6px 0 auto;height:1px;background:var(--rule)}
+.trk i{position:absolute;top:2px;height:10px;min-width:4px;background:var(--c);transition:left .25s,width .25s;box-shadow:0 0 0 1px rgba(127,127,127,.45)}
+.rt h3{margin:0 0 4px;font-size:20px;font-weight:800;line-height:1.4}
+.wf{display:grid;gap:0;margin-top:12px}
+.wf>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.wf .n{font-weight:600}
+.wf .t{grid-column:1/-1;height:8px;position:relative;direction:ltr}
+.wf .t i{position:absolute;top:0;height:8px;transition:left .25s,width .25s}
+.wf .sum{border-bottom:0;padding-top:14px;font-size:20px;font-weight:800;align-items:baseline}
+.wf .sum .n{font-size:26px;font-weight:800}
+.need{margin-top:6px;color:var(--mute);font-size:15px}
+@media(max-width:860px){.coin{grid-template-columns:minmax(0,1fr)}}
 
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px clamp(28px,5vw,72px)}
-.two h2+p{margin:10px 0 18px;color:var(--mute)}
-.gb{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;margin-bottom:14px}
-.gb label{font-size:14px;display:grid;gap:4px;color:var(--mute)}
-.gb input{width:9em;min-height:47px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 12px;font-size:17px;font-weight:600;border-radius:0;font-variant-numeric:tabular-nums}
-.t th{font-weight:400;font-size:14px;color:var(--mute);text-align:end;padding:8px 0;border-bottom:2px solid var(--ink)}
-.t td{text-align:end;padding:12px 0;border-bottom:1px solid var(--rule);line-height:1.35}
-.t th:first-child,.t td:first-child{text-align:start}
-.t td+td,.t th+th{padding-inline-start:12px}
-.t td b{font-size:18px;font-weight:600;display:block}
-.t td small{display:block;font-size:14px;color:var(--mute)}
-.t td .n{padding-inline:3px;margin-inline:-3px}
-#kt td:first-child{font:700 34px/1 Beiruti,Vazirmatn,sans-serif}
-#kt td:first-child small{display:inline;font:400 14px Vazirmatn,sans-serif;margin-inline-start:6px}
-#mt td:first-child i{display:inline-block;width:18px;height:18px;margin-inline-end:9px;vertical-align:-3px}
-@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-
-#fx{background:var(--soft)}
-.fh{display:flex;justify-content:space-between;align-items:end;gap:18px 32px;flex-wrap:wrap;margin-bottom:20px}
-.fh h2+p{margin-top:8px;color:var(--mute)}
-.ft{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-#q{min-height:47px;width:230px;max-width:100%;border:1.5px solid var(--ink);background:var(--bg);padding:0 14px;border-radius:0}
-#ft th:first-child{width:32%}#ft th{width:18%}#ft th:last-child{width:14%}
-#ft th button{min-height:44px;color:inherit}
-#ft th[aria-sort] button{color:var(--ink);font-weight:600}
-#ft tbody tr{cursor:pointer}
-#ft tbody tr:hover{background:var(--bg)}
-#ft td{padding-block:9px}
-#ft td button{text-align:start;font-size:17px;font-weight:600;line-height:1.35;min-height:44px}
-#ft td button small{display:block;font-weight:400}
-#ft svg{width:130px;height:34px;display:block;margin-inline-start:auto;overflow:visible}
-#ft .none td{text-align:center;padding:32px;cursor:default}
-@media(max-width:700px){#ft th{width:auto!important}#ft .sp{display:none}#ft td:last-child{font-size:14px}.ft,.ft #q{width:100%}#ft td b{font-size:15px}#ft td button{font-size:15px}.ft .seg{width:100%}.ft .seg button{flex:1;padding:0 6px}}
-
-#calc{background:var(--f);color:#0c0c0c;color-scheme:light;--ink:#0c0c0c;transition:background-color .35s}
-.cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 48px minmax(0,1.3fr);gap:14px;align-items:end;margin-top:24px}
-.cv label{font-size:14px;display:grid;gap:6px}
-.cv input,.cv select{height:56px;width:100%;border:1.5px solid;background:#fff;color:#0c0c0c;padding:0 14px;font-size:18px;border-radius:0}
-.cv input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
-#sw{height:56px;border:1.5px solid;display:grid;place-items:center}
-#out{font-size:clamp(38px,7vw,76px);margin-top:26px;overflow-wrap:anywhere}
-#out small{font:600 20px Vazirmatn,sans-serif}
-@media(max-width:800px){.cv{grid-template-columns:minmax(0,1fr) 56px}.cv label{grid-column:1/-1}.cv label:nth-of-type(2){grid-column:1}#sw{width:56px}}
-
-#src .t td{vertical-align:top;text-align:start}#src .t th{text-align:start}
-#src a{color:inherit;text-underline-offset:4px;font-weight:600}
-#src h2{margin-bottom:16px}
-.end{display:flex;justify-content:space-between;gap:10px 40px;flex-wrap:wrap;margin-top:34px;font-size:15px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}#tape{overflow-x:auto}}
+#plot{width:100%;height:clamp(170px,24vw,260px);display:block;margin-top:16px}
+#plot text{font:500 14px Vazirmatn,Tahoma,sans-serif;fill:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px clamp(28px,5vw,64px)}
+#log{list-style:none;margin:14px 0 0;padding:0}
+#log li{padding:10px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%}
+th{font-weight:400;font-size:14px;color:var(--mute);text-align:start;padding:6px 0 6px 12px;border-bottom:2px solid var(--ink)}
+td{padding:7px 0 7px 10px;border-bottom:1px solid var(--rule)}
+td input{width:100%;min-width:56px;min-height:44px;border:1px solid var(--rule);background:var(--bg);padding:0 8px;direction:ltr;text-align:right;font-size:16px;border-radius:0}
+.lnk{text-decoration:underline;text-underline-offset:5px;min-height:46px}
+ul.k{margin:14px 0 0;padding-inline-start:20px;max-width:80ch}ul.k li{margin-bottom:8px}
+a{color:inherit;text-underline-offset:4px}
+@media(max-width:600px){th{padding-inline-end:5px;font-size:13px}td{padding-inline-end:5px;font-size:15px}td input{padding:0 5px;font-size:16px;letter-spacing:-.02em}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="tape" aria-hidden="true"><div class="run"><div class="set"></div><div class="set"></div></div></div>
-<header class="hero" id="hero">
-  <div class="w">
-    <div class="top">
-      <h1>نرخنامە</h1>
-      <nav aria-label="بەشەکان"><a href="#dinar">دینار</a><a href="#gold">زێڕ و کانزا</a><a href="#fx">دراوەکان</a><a href="#calc">ژمێرەر</a><a href="#src">سەرچاوە</a></nav>
-      <p id="st"><i></i><span></span><span class="n"></span></p>
-    </div>
-    <div class="stage">
-      <div class="now">
-        <h2><span id="nm"></span> <small id="per"></small></h2>
-        <div class="big n" id="px" role="text"></div>
-        <p id="ch"></p>
-        <p id="eq"></p>
-        <p id="hl"></p>
-        <div class="ctl"><div class="seg" id="kar" role="group" aria-label="عەیار"></div><div class="seg" id="unit" role="group" aria-label="یەکە"></div><div class="seg" id="cur" role="group" aria-label="دراو"></div></div>
-      </div>
-      <div class="plot">
-        <div class="cw"><svg id="chart" role="img" aria-label="هێڵکاری نرخ"></svg><i id="pulse" hidden></i></div>
-        <div class="under"><div class="seg" id="rng" role="group" aria-label="ماوە"></div><p id="cap"></p></div>
-      </div>
-    </div>
-  </div>
-  <div id="plates" role="group" aria-label="هەڵبژاردنی کانزا یان دراو"></div>
-</header>
+<header class="verdict" id="vd"><div class="w">
+  <div class="bar"><h1>جیاوازی</h1><div id="st" aria-label="دۆخی بازاڕەکان"></div></div>
+  <div class="big"><div><h2 id="vh">نرخەکان وەردەگیرێن</h2><p id="vp">چەند چرکەیەک چاوەڕێ بکە.</p></div><div class="n" id="bn"></div></div>
+</div></header>
+
 <main>
-<section id="dinar" class="sec"><div class="w dn">
-  <div>
-    <h2>100 دۆلار بە دینار</h2>
-    <p>هەموو نرخە دینارییەکانی ئەم پەڕەیە بەم نرخە دەژمێردرێن. ئەگەر نرخی شارەکەت جیاوازە، لەسەر ژمارەی بازاڕ دابگرە و بیگۆڕە.</p>
-    <div class="row"><div class="seg" id="basis" role="group" aria-label="نرخی دینار"></div><button id="rst" hidden>گەڕانەوە بۆ نرخی سەرچاوە</button></div>
+<div class="w">
+  <div class="ctl">
+    <label for="amt"><span>بڕی پارە (USDT)</span><input id="amt" inputmode="decimal" autocomplete="off"></label>
+    <div><span>شێوازی کارکردن</span><div class="seg" id="mode" role="group" aria-label="شێوازی کارکردن"></div></div>
+    <div><span>ئەو بازاڕانەی لە ژماردندا بن</span><div class="chips" id="ven" role="group" aria-label="بازاڕەکان"></div></div>
+    <div><span>ئاگادارکردنەوە</span><div class="seg" id="snd" role="group" aria-label="دەنگ"></div></div>
   </div>
-  <div class="bars">
-    <div><label for="mk"><span>نرخی بازاڕ</span><span class="v n"><input id="mk" inputmode="numeric" autocomplete="off" dir="ltr"></span></label><div class="bar m" id="b1"></div></div>
-    <div><div class="lb"><span>نرخی فەرمی</span><span class="v n" id="of"></span></div><div class="bar" id="b2"></div></div>
-    <p class="mute" id="gap"></p>
-  </div>
+  <p id="hint"></p>
+</div>
+<div id="coins"></div>
+
+<section class="sec"><div class="w two">
+  <div><h2>باشترین ئەنجام لەوەتەی پەڕەکە کراوەتەوە</h2><p class="mute">هێڵی سەرەوەی سفر واتە قازانج دوای هەموو کرێکان.</p><svg id="plot" role="img" aria-label="باشترین ئەنجام بە درێژایی کات"></svg></div>
+  <div><h2>دەرفەتە تۆمارکراوەکان</h2><ul id="log"></ul></div>
 </div></section>
-<section id="gold" class="sec"><div class="w two">
-  <div><h2>زێڕ بەپێی عەیار</h2><p id="gt"></p>
-    <div class="gb"><div class="seg" id="gbs" role="group" aria-label="جۆری نرخی زێڕ"></div><label for="g21"><span>مسقاڵی 21 لای زێڕنگەرەکەت</span><input id="g21" inputmode="numeric" autocomplete="off" dir="ltr"></label><button id="grs" hidden>گەڕانەوە</button></div>
-    <table class="t" id="kt"><thead><tr><th scope="col">عەیار</th><th scope="col">گرامێک</th><th scope="col">مسقاڵێک</th></tr></thead><tbody></tbody></table></div>
-  <div><h2>کانزاکان</h2><p>نرخی جیهانی. گۆڕان لە ماوەی 24 کاتژمێردایە.</p>
-    <table class="t" id="mt"><thead><tr><th scope="col">کانزا</th><th scope="col">ئۆنسە</th><th scope="col">کیلۆ</th><th scope="col">گۆڕان</th></tr></thead><tbody></tbody></table></div>
+
+<section class="sec"><div class="w">
+  <h2>کرێکان</h2><p class="mute">ئەمانە ژمارەی نزیکەیین و لەگەڵ ئاستی هەژمارەکەت و دۆخی تۆڕ دەگۆڕێن. ژمارەی ڕاستی خۆت لە ئەپی هەر بازاڕێک بهێنە و لێرە بینووسە.</p>
+  <div class="scroll"><table id="fees"><thead><tr><th scope="col">بازاڕ</th><th scope="col">مامەڵە %</th><th scope="col">ناردن BTC</th><th scope="col">ناردن ETH</th><th scope="col">ناردن SOL</th></tr></thead><tbody></tbody></table></div>
+  <button class="lnk" id="rf">گەڕانەوە بۆ ژمارەکانی سەرەتا</button>
 </div></section>
-<section id="fx" class="sec"><div class="w">
-  <div class="fh"><div><h2>دراوەکان</h2><p>بۆ بینینی هێڵکاری، لەسەر ناوی دراوەکە دابگرە.</p></div>
-    <div class="ft"><label class="sr" for="q">گەڕان</label><input id="q" type="search" placeholder="گەڕان بە ناو یان کۆد"><div class="seg" id="reg" role="group" aria-label="ناوچە"></div></div></div>
-  <table class="t" id="ft"><thead><tr><th scope="col" data-s="n"><button>دراو</button></th><th scope="col" data-s="i"><button>بە دینار</button></th><th scope="col" data-s="u"><button>بە دۆلار</button></th><th scope="col" class="sp">30 ڕۆژ</th><th scope="col" data-s="c"><button>گۆڕان</button></th></tr></thead><tbody></tbody></table>
-</div></section>
-<section id="calc" class="sec"><div class="w">
-  <h2>ژمێرەر</h2>
-  <div class="cv"><label for="am">بڕ<input id="am" inputmode="decimal" autocomplete="off"></label><label for="fr">لە<select id="fr"></select></label><button id="sw" aria-label="گۆڕینی لاکان"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></button><label for="to">بۆ<select id="to"></select></label></div>
-  <p class="big" id="out"></p>
+
+<section class="sec"><div class="w">
+  <h2>پێش ئەوەی پارە بەکاربهێنیت</h2>
+  <ul class="k">
+    <li>ئەم پەڕەیە تەنها دەژمێرێت. هیچ کڕین، فرۆشتن یان ناردنێک ناکات و هیچ کلیلێکی API داوا ناکات.</li>
+    <li>کاتێک کۆینەکە دەنێریت، نرخ دەگۆڕێت. ناردنی BTC نزیکەی 10 بۆ 60 خولەک، ETH چەند خولەکێک و SOL نزیکەی خولەکێک دەخایەنێت.</li>
+    <li>Kraken نیشتەجێبووانی عێراق وەرناگرێت، بۆیە لە سەرەتادا لە ژماردن دەرکراوە.</li>
+    <li>MetaMask بازاڕ نییە، جزدانە. نرخەکەی لە بازاڕە نامەرکەزییەکانەوە دێت (KyberSwap و Jupiter)، و BTC لەوێ WBTCـیە کە ڕاستەوخۆ بۆ بازاڕەکان وەک BTC نانێردرێت.</li>
+    <li>کرێی گەڕاندنەوەی USDT بۆ بازاڕی یەکەم نەژمێردراوە.</li>
+  </ul>
 </div></section>
 </main>
-<footer id="src" class="sec"><div class="w">
-  <h2>نرخەکان لە کوێوە دێن</h2>
-  <table class="t"><thead><tr><th scope="col">سەرچاوە</th><th scope="col">چی دەدات</th><th scope="col">نوێبوونەوە</th></tr></thead><tbody>
-    <tr><td><a class="n" href="https://www.okx.com/docs-v5/en/">OKX</a></td><td>زێڕ، زیو، پلاتین، پالادیۆم و مس (گرێبەستی بەردەوام بە USDT)</td><td>لەگەڵ هەر گۆڕانێک</td></tr>
-    <tr><td><a class="n" href="https://docs.kraken.com/api/">Kraken</a></td><td>یۆرۆ، پاوەندی بەریتانی، فرانکی سویسری، دۆلاری کەنەدی و ئوسترالی</td><td>لەگەڵ هەر گۆڕانێک</td></tr>
-    <tr><td><a class="n" href="https://docs.cdp.coinbase.com/coinbase-app/track-apis/exchange-rates">Coinbase</a></td><td>دراوەکانی تر بەرامبەر دۆلار</td><td>30 چرکە</td></tr>
-    <tr><td><a class="n" href="https://priceto.day">priceto.day</a></td><td>تمەن لە بازاڕی ئازادی ئێران، مێژووەکەی لە <a class="n" href="https://github.com/SamadiPour/rial-exchange-rates-archive">Bonbast archive</a></td><td>30 خولەک</td></tr>
-    <tr><td><a class="n" href="https://iraqsm.com/fx">IQWealth</a></td><td>دۆلار بە دینار لە بۆرسەی کیفاحی بەغدا و نرخی بانکی ناوەندی</td><td>چەند جارێک لە ڕۆژێکدا</td></tr>
-    <tr><td><a class="n" href="https://github.com/fawazahmed0/exchange-api">Exchange API</a></td><td>مێژووی ساڵێکی دراوەکان</td><td>ڕۆژانە</td></tr>
-  </tbody></table>
-  <div class="end"><p>نرخنامە تەنها نرخ پیشان دەدات. هیچ کڕین و فرۆشتنێک لێرە ناکرێت.</p><p class="mute">نرخی دوکان و نووسینگە دەکرێت کەمێک جیاواز بێت.</p></div>
-</div></footer>
-<script type="application/json" id="boot">{"hist":{"days":["2025-12-18","2025-12-21","2025-12-24","2025-12-27","2025-12-30","2026-01-02","2026-01-05","2026-01-08","2026-01-11","2026-01-14","2026-01-17","2026-01-20","2026-01-23","2026-01-26","2026-01-29","2026-02-01","2026-02-04","2026-02-07","2026-02-10","2026-02-13","2026-02-16","2026-02-19","2026-02-22","2026-02-25","2026-02-28","2026-03-03","2026-03-06","2026-03-09","2026-03-12","2026-03-15","2026-03-18","2026-03-21","2026-03-24","2026-03-27","2026-03-30","2026-04-02","2026-04-05","2026-04-08","2026-04-11","2026-04-14","2026-04-17","2026-04-20","2026-04-23","2026-04-26","2026-04-29","2026-05-02","2026-05-05","2026-05-08","2026-05-11","2026-05-14","2026-05-17","2026-05-20","2026-05-23","2026-05-26","2026-05-29","2026-06-01","2026-06-04","2026-06-07","2026-06-10","2026-06-13","2026-06-16","2026-06-19","2026-06-22","2026-06-25","2026-06-28","2026-07-01","2026-07-04","2026-07-07","2026-07-10","2026-07-13","2026-07-16","2026-07-19","2026-07-22","2026-07-25","2026-07-28","2026-07-31","2026-08-03","2026-08-06","2026-08-09","2026-08-12","2026-08-15","2026-08-18","2026-08-21","2026-08-24","2026-08-27","2026-08-30","2026-09-02","2026-09-05","2026-09-08","2026-09-11","2026-09-14","2026-09-17","2026-09-20","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-26","2026-09-27","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-03","2026-10-04","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-10","2026-10-11","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-17","2026-10-18","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-24","2026-10-25","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-10-31","2026-11-01","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-07","2026-11-08","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-14","2026-11-15","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-21","2026-11-22","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24"],"s":{"XAU":[4331.84,4338.54,4516.97,4532.62,4356.15,4348.33,4395.91,4443.86,4509.81,4618.79,4595.26,4667.72,4951.87,5087.95,5539.35,4865.36,5046.84,4959.03,5040.57,4976.73,5004.73,4973.04,5098.51,5183.8,5277.88,5358.05,5129.74,5088.23,5165.26,5019.69,5001.79,4497.44,4366.38,4433.01,4505.78,4681.38,4676.43,4803.02,4747.94,4761.91,4787.02,4798.51,4698.19,4707.94,4591.83,4616.3,4530.02,4709.87,4684.05,4676.06,4537.75,4468.51,4505.68,4540.33,4503.44,4511.16,4482.77,4330.1,4181.73,4215.29,4325.42,4126.14,4181.14,3995.9,4080.82,3976.4,4174.91,4127.63,4121.07,4059.71,4030.64,4010.54,4138.98,4055.93,4043.31,4075.54,4063.1,4278.91,4342.26,4402.17,4375.61,4402.33,4529.49,4609.93,4598.05,4458.79,4300.92,4428.95,4438.16,4303.09,4329.68,4294.59,4380.04,4364.64,4337.35,4346.54,4284.18,4269.9,4286.14,4286.14,4198.34,4129.1,4181.49,4182.57,4185.41,4137.55,4137.54,4131.88,4122.7,4132.77,4125.82,4198.91,4195.82,4195.81,4186.27,4188.41,4158.44,4144.7,4182.94,4164.68,4164.67,4180.55,4122.68,4120.33,4091.63,4010.3,3993.62,3993.62,4008.31,4020.19,4036.09,4045.43,4000.66,3875.36,3875.36,3906.64,3920.36,3981.65,4116.46,4042.89,4065.98,4065.99,4121.48,4121.18,4060.25,3972.79,3904.21,3874.43,3874.43,3849.86,3876.96,3778.77,3728.87,3550.43,3532.82,3537.29,3624.02,3618.15,3525.1,3570.57,3655.08,3654.49,3654.51,3661.51,3609.56,3661.02,3735.46,3790.45,3790.45,3766.12,3783.76,3780.96,3783.66,3718.28,3729.42,3729.78,3700.59,3713.65,3656.78,3680.89,3671.64,3653.98,3653.98,3659.44,3605.86,3589.83,3647.87],"XAG":[66.2725,67.1477,72.4473,79.155,73.4308,72.8792,75.3519,78.2605,79.9082,89.6685,89.9499,92.8785,98.6722,108.418,117.8,85.2738,87.5254,77.7693,82.2013,76.5921,76.381,77.3607,84.3997,89.3944,93.8398,89.5948,83.5471,82.6146,85.2412,80.6112,79.0461,67.9495,67.5834,68.7789,70.2743,72.2982,72.9929,76.3189,76.2163,76.7298,78.5594,80.106,76.0285,75.6992,73.7168,75.4141,72.8235,79.6494,80.8928,86.4798,75.9788,73.7377,75.4299,76.7558,75.6025,75.4414,73.8675,67.8425,64.0551,68.0499,69.8193,63.5213,65.5302,57.4934,58.9107,57.6658,62.3599,61.0216,60.3518,58.1325,56.9989,55.9166,59.9134,58.26,57.3096,58.4118,58.1436,62.2745,63.5666,65.1776,64.6798,65.5165,68.4343,68.4499,68.452,66.3708,63.6502,66.16,67.0072,63.0555,63.9092,63.6947,66.2506,66.4181,65.8935,66.645,64.1057,63.5937,64.31,64.2963,62.013,60.6175,61.1439,61.2697,61.2574,60.36,60.3671,60.8986,60.5035,60.6898,59.6917,60.542,60.83,60.8211,60.8262,60.5003,59.1705,55.9314,57.8882,56.99,56.9775,57.7656,57.7953,57.3869,56.4258,53.7741,53.85,53.8975,54.0791,53.7054,53.8734,53.4668,51.504,49.13,49.1196,50.1454,49.2882,50.6226,52.5633,51.3708,51.91,51.928,52.8964,53.0442,52.8695,51.4498,50.0314,48.56,48.8351,47.3478,47.6089,46.0082,45.352,41.9277,41.01,40.9922,42.6761,41.9459,40.2669,41.4795,44.0486,43.86,43.7549,44.2467,43.1117,44.5712,45.8459,46.24,46.2291,45.8022,45.7175,45.2817,45.4447,43.3353,43.7461,43.6352,43.0476,43.0585,42.0628,42.9835,42.7396,42.82,42.6849,43.153,41.8399,41.0439,42.3819],"XPT":[1955.56,1983.99,2353.78,2452.48,2114.57,2063.9,2163.07,2304.53,2285.98,2415.0,2343.49,2340.45,2661.42,2883.1,2730.6,2164.45,2263.59,2110.99,2114.04,2034.21,2065.94,2081.86,2157.99,2231.27,2363.99,2298.8,2148.55,2085.22,2171.49,2030.99,2122.72,1934.49,1855.43,1869.93,1911.74,1928.07,1982.99,2022.96,null,null,null,null,null,null,null,null,null,null,null,2131.74,1978.49,1924.57,1927.49,1954.14,1916.49,1937.34,1889.04,1784.48,1672.02,1711.49,1766.3,1652.86,1666.21,1574.2,1623.99,1543.63,1643.99,1618.15,1637.32,1600.3,1666.75,1596.0,1671.42,1593.4,1608.66,1635.22,1647.62,1767.14,1753.0,1754.92,1753.49,1763.36,1863.49,1864.79,1829.59,1822.99,1728.3,1824.99,1835.62,1773.45,1801.07,1785.5,1801.5,1803.82,1790.82,1819.37,1756.36,1751.22,1781.99,1781.98,1736.65,1696.31,1708.24,1726.99,1741.14,1700.49,1700.48,1709.22,1711.0,1690.44,1662.63,1684.48,1693.49,1693.48,1694.68,1696.85,1665.67,1607.15,1645.64,1635.98,1635.98,1656.74,1652.41,1641.24,1597.03,1570.05,1551.99,1552.0,1551.0,1524.15,1531.6,1528.45,1459.98,1432.49,1432.48,1439.63,1433.39,1436.95,1519.03,1507.51,1534.49,1534.49,1554.85,1578.29,1576.42,1540.05,1529.01,1488.99,1488.99,1481.25,1473.35,1412.26,1377.27,1314.53,1301.98,1301.99,1317.27,1288.54,1257.39,1295.02,1360.49,1330.98,1330.99,1348.45,1316.15,1338.49,1358.97,1380.99,1380.98,1390.64,1362.59,1356.14,1356.81,1308.74,1312.5,1312.5,1298.8,1314.4,1286.34,1317.41,null,1331.98,1331.98,null,1318.96,1312.22,1374.65],"XPD":[1665.42,1715.5,1913.37,1932.47,1635.74,1633.97,1639.15,1781.52,1818.48,1887.33,1811.48,1807.49,1914.48,2071.68,2032.33,1718.45,1788.83,1720.99,1728.5,1655.71,1691.0,1720.37,1770.98,1811.08,1790.49,1778.89,1662.52,1619.15,1648.52,1556.98,1601.25,1416.98,1417.02,1392.64,1414.97,1453.53,1507.49,1537.09,null,null,null,null,null,null,null,null,null,null,null,1497.63,1416.48,1371.16,1353.98,1383.32,1375.3,1374.19,1318.69,1230.96,1207.54,1295.48,1338.25,1254.01,1267.81,1177.38,1207.48,1199.84,1270.48,1265.31,1272.46,1249.13,1311.73,1249.99,1322.03,1246.43,1274.45,1300.03,1292.23,1382.22,1373.99,1372.73,1316.49,1323.02,1347.03,1343.76,1325.53,1427.0,1295.55,1389.5,1402.81,1282.66,1298.4,1298.33,1309.0,1314.0,1295.56,1301.72,1267.53,1252.28,1270.0,1270.0,1235.1,1208.34,1224.27,1218.02,1187.55,1172.5,1172.49,1169.52,1166.94,1159.57,1142.54,1159.97,1151.5,1151.49,1155.39,1145.38,1134.16,1108.24,1146.93,1115.49,1115.5,1133.25,1104.91,1092.86,1063.17,1053.78,1046.49,1046.5,1052.22,1040.93,1030.19,1013.0,994.321,982.495,982.496,981.165,952.582,956.033,1018.92,1020.66,1028.0,1028.0,1043.59,1036.98,1054.58,1037.68,1009.55,1004.5,1004.5,985.884,982.645,954.588,960.368,891.585,893.993,893.997,909.326,879.972,850.61,878.638,914.741,902.994,902.997,905.11,894.729,969.948,950.411,978.496,978.493,981.356,950.969,943.584,941.688,914.566,920.501,920.501,899.233,903.543,881.761,905.6,null,926.491,926.492,null,913.407,903.354,943.137],"EUR":[0.85188,0.853777,0.847011,0.84925,0.849235,0.850097,0.855118,0.856561,0.859489,0.859194,0.86249,0.858952,0.851265,0.842318,0.835476,0.843521,0.845666,0.846783,0.839365,0.84248,0.842845,0.84781,0.848646,0.848386,0.847047,0.854899,0.860616,0.867506,0.866996,0.872007,0.866897,0.8627,0.86278,0.86661,0.86829,0.865945,0.868111,0.856837,0.852704,0.850202,0.84918,0.850604,0.85481,0.85304,0.854032,0.85285,0.855619,0.852691,0.85056,0.853663,0.860219,0.861611,0.861866,0.859523,0.859177,0.85857,0.861282,0.867864,0.865922,0.864536,0.863507,0.875022,0.872935,0.879515,0.878038,0.876858,0.87437,0.874349,0.87318,0.87749,0.872148,0.874282,0.876679,0.879154,0.878839,0.868849,0.867361,0.865587,0.865025,0.866827,0.864273,0.863722,0.855386,0.856327,0.858418,0.86317,0.863634,0.861044,0.86023,0.861961,0.864474,0.872361,0.870613,0.871274,0.871487,0.875175,0.878984,0.879534,0.877865,0.877807,0.878037,0.880226,0.882434,0.883652,0.888626,0.888626,0.888246,0.894174,0.891674,0.890419,0.892463,0.889796,0.892716,0.892571,0.892822,0.894845,0.891987,0.890861,0.88987,0.889757,0.889761,0.890515,0.889991,0.890629,0.889437,0.891773,0.892532,0.892668,0.891118,0.895099,0.899123,0.897394,0.894013,0.895897,0.892533,0.894142,0.893438,0.890365,0.888026,0.89309,0.897643,0.896901,0.896046,0.890653,0.895885,0.902753,0.904273,0.907349,0.907272,0.907261,0.908436,0.910806,0.911798,0.910228,0.911742,0.91158,0.909029,0.916092,0.913802,0.910986,0.911292,0.914467,0.913409,0.916052,0.920741,0.922849,0.925042,0.923591,0.923338,0.92328,0.921136,0.920181,0.92221,0.925702,0.927091,0.927105,0.92969,0.928731,0.934214,0.936505,0.932098,0.937437,0.937122,0.93607,0.935843,0.936117,0.935682],"GBP":[0.748175,0.747246,0.739053,0.741151,0.740187,0.741294,0.744417,0.743262,0.745957,0.744739,0.749401,0.745039,0.740957,0.73132,0.72415,0.730452,0.729688,0.734584,0.730343,0.734099,0.733008,0.740931,0.741485,0.740077,0.741371,0.745821,0.747999,0.751544,0.74802,0.755344,0.74875,0.749395,0.745926,0.749486,0.753755,0.754955,0.757566,0.746352,0.743218,0.740295,0.739715,0.740683,0.741545,0.740987,0.739995,0.736486,0.739354,0.737625,0.735814,0.739217,0.750365,0.745952,0.744514,0.741493,0.744343,0.743157,0.744608,0.749545,0.747115,0.745999,0.746332,0.759353,0.757046,0.758621,0.757716,0.75565,0.749056,0.746801,0.743935,0.747538,0.738858,0.743347,0.747166,0.750532,0.751895,0.743685,0.742507,0.742631,0.741202,0.740553,0.7389,0.738288,0.732814,0.732985,0.736271,0.738782,0.740636,0.739803,0.738655,0.740772,0.740469,0.747516,0.74653,0.747208,0.74724,0.750925,0.75559,0.756917,0.754929,0.75478,0.754957,0.755389,0.755986,0.754914,0.756919,0.75534,0.755194,0.757047,0.756776,0.754826,0.75717,0.754884,0.755696,0.755927,0.755529,0.756329,0.753304,0.754818,0.751714,0.750247,0.750256,0.750395,0.747339,0.747619,0.746397,0.746568,0.747453,0.747811,0.747295,0.749536,0.752125,0.750769,0.747079,0.7469,0.746493,0.746217,0.74562,0.743257,0.74131,0.744844,0.748926,0.74872,0.747405,0.743572,0.74919,0.754325,0.755924,0.75695,0.756849,0.756936,0.757715,0.758091,0.760985,0.762488,0.764068,0.764297,0.761689,0.766183,0.764414,0.762651,0.76212,0.763454,0.763278,0.764627,0.768115,0.76854,0.771428,0.769632,0.769567,0.769526,0.768889,0.767779,0.768939,0.772933,0.773688,0.773121,0.776486,0.778424,0.783536,0.783116,0.781735,0.783043,0.78299,0.782671,0.783609,0.783424,0.782904],"TRY":[42.7376,42.7756,42.8588,42.8624,42.9572,43.021,43.0468,43.0501,43.0844,43.1589,43.2777,43.2832,43.3516,43.3972,43.4337,43.4857,43.506,43.6124,43.6025,43.7414,43.7165,43.7774,43.8377,43.8557,43.9244,43.972,44.0753,44.1053,44.1152,44.1916,44.2156,44.2867,44.3484,44.4597,44.467,44.5195,44.643,44.5418,44.665,44.7104,44.8554,44.8706,44.9247,45.015,45.0719,45.1673,45.2162,45.3272,45.3802,45.4426,45.4905,45.5834,45.7019,45.9015,45.8984,45.9093,45.974,46.0576,46.1231,46.2931,46.2973,46.4446,46.4558,46.5141,46.6341,46.6715,46.9273,46.8349,46.9503,47.0007,47.0437,47.159,47.2128,47.3522,47.3713,47.5008,47.5388,47.594,47.796,47.7542,47.9744,47.9105,48.0513,48.0759,48.1316,48.2421,48.2939,48.4401,48.4566,48.5789,48.6183,48.6781,48.7678,48.7991,48.8393,48.8359,48.8556,48.9376,48.9002,48.8948,48.9785,48.9955,49.0104,49.0284,49.1166,49.1387,49.1348,49.1596,49.1756,49.1937,49.2144,49.3159,49.4299,49.2429,49.3352,49.3689,49.3859,49.445,49.5038,49.5786,49.4386,49.5441,49.5748,49.594,49.6233,49.7148,49.7115,49.7028,49.7568,49.7839,49.8258,49.8381,49.9228,49.9551,49.9531,49.967,49.9925,50.0173,50.0453,50.1216,50.293,50.2521,50.1765,50.2212,50.234,50.2499,50.3402,50.4697,50.4314,50.3879,50.4187,50.4328,50.4604,50.5453,50.5588,50.5337,50.5947,50.6229,50.6679,50.6738,50.7709,50.797,50.7282,50.809,50.8391,50.8574,50.9747,50.9787,50.974,51.0244,51.042,51.0645,51.0944,51.2098,51.1197,51.0542,51.2298,51.2526,51.276,51.3069,51.3964,51.3838,51.3841,51.4409,51.4663,51.4922,51.6305],"IRR":[1313000,1311000,1360000,1399000,1387500,1364500,1447500,1463500,1463500,1419500,1429500,1414500,1409500,1481500,1597500,1585500,1639500,1548000,1628500,1590500,1592500,1636500,1637500,1659500,1720500,1619500,1539500,1499500,1464500,1475500,1475500,1529500,1599500,1549500,1579500,1576500,1576500,1555500,1523500,1565500,1550500,1525500,1540500,1577500,1788500,1840000,1813000,1767000,1818000,1804000,1804000,1796000,1761000,1730000,1712000,1743000,1737000,1784000,1788000,1703000,1532000,1587500,1598500,1657500,1749500,1738500,1741500,1758000,1782500,1812000,1880000,1910000,1917000,1889000,1912000,1928000,1919000,1870000,1857000,1874000,1869000,1885000,1905000,2035000,2015000,2063000,2223000,2268000,2291000,2375000,2312000,2286000,2309000,2296000,2315000,2322000,2342000,2337000,2347000,2358000,2450000,2558000,2562000,2587000,2617000,2685000,2693000,2696000,2691000,2659000,2677000,2674000,2654000,2640000,2606000,2598000,2652000,2667000,2650000,2634000,2622000,2621000,2637000,2676000,2723000,2697000,2678000,2695000,2705000,2696000,2707000,2712000,2740000,2700000,2718000,2718000,2714000,2681000,2682000,2675000,2660000,2655000,2642000,2580000,2642000,2695000,2703000,2688000,2667000,2686000,2667000,2663000,2707000,2729000,2697000,2680000,2740000,2842000,2938000,2932000,2938000,2992000,3027000,2978000,2960000,2960000,2995000,2954000,2977000,2955000,2926000,2930000,2932000,2910000,2906000,2920000,2858000,2867000,2895000,2882000,2908000,2892000,2908000,2899000,2902000,2878000,2897100],"SAR":[3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75319,3.75301,3.75141,3.7512,3.75058,3.75042,3.75065,3.74998,3.75219,3.78018,3.76749,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.75,3.73621,3.75,3.75,3.7614,3.75,3.75,3.75],"AED":[3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.67315,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6731,3.67249,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725,3.6725],"KWD":[0.306942,0.307141,0.307029,0.30716,0.307715,0.307744,0.307389,0.307297,0.307397,0.307812,0.307975,0.307718,0.307188,0.306434,0.306486,0.306089,0.306957,0.307204,0.306975,0.306654,0.306718,0.306648,0.306616,0.306573,0.306535,0.306883,0.307536,0.306946,0.306835,0.307124,0.306688,0.30652,0.306498,0.30733,0.307402,0.308702,0.307306,0.30871,0.308691,0.308719,0.30847,0.30836,0.30834,0.307761,0.30758,0.307151,0.30804,0.30796,0.30766,0.307762,0.307455,0.308645,0.309514,0.30917,0.309446,0.309404,0.308687,0.308645,0.309215,0.308376,0.308336,0.308139,0.307985,0.309168,0.309185,0.309543,0.310335,0.310222,0.30953,0.309538,0.309355,0.308135,0.30987,0.309327,0.31033,0.310027,0.309534,0.309115,0.308772,0.308869,0.308642,0.308347,0.308284,0.308398,0.308724,0.308899,0.309272,0.308993,0.308806,0.308454,0.308604,0.308782,0.308342,0.308248,0.308526,0.308679,0.309192,0.308829,0.308619,0.308609,0.308667,0.308712,0.308689,0.308647,0.30888,0.308907,0.308889,0.308907,0.309106,0.30968,0.310571,0.310845,0.310814,0.31081,0.311049,0.311532,0.311745,0.31132,0.310957,0.310849,0.310833,0.31053,0.309713,0.309791,0.310144,0.310574,0.310429,0.310506,0.310718,0.310805,0.311132,0.311044,0.311129,0.31115,0.310509,0.311295,0.311626,0.311329,0.310741,0.310688,0.310924,0.310393,0.3111,0.310334,0.311047,0.311397,0.311437,0.311429,0.311092,0.311301,0.311571,0.311634,0.311508,0.311624,0.311612,0.311623,0.311444,0.311993,0.311695,0.312753,0.312851,0.312731,0.31237,0.312237,0.311604,0.312015,0.313808,0.311304,0.314883,0.314314,0.312488,0.313203,0.312027,0.311319,0.312026,0.311423,0.312794,0.311997,0.312758,0.312416,0.30915,0.312705,0.31265,0.30904,0.311802,0.31087,0.311738],"JOD":[0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.70904,0.708983,0.708998,0.708999,0.709035,0.709039,0.709011,0.709039,0.709001,0.709017,0.70902,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.709,0.708981,0.709,0.709,0.709016,0.709,0.709,0.709],"QAR":[3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64604,3.6457,3.6465,3.65791,3.65846,3.63941,3.64325,3.6435,3.643,3.65698,3.64546,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.64,3.62359,3.64,3.64,3.658,3.64,3.64,3.64],"BHD":[0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.377307,0.377384,0.377085,0.378561,0.377165,0.377393,0.377274,0.377651,0.377397,0.378875,0.376585,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.376,0.375815,0.376,0.376,0.377897,0.376,0.376,0.376],"OMR":[0.384822,0.385004,0.384855,0.384546,0.384832,0.384937,0.385065,0.384874,0.384883,0.384788,0.384381,0.384898,0.38486,0.384985,0.384741,0.385057,0.38492,0.383696,0.384867,0.384791,0.384797,0.384879,0.384745,0.384868,0.380972,0.384836,0.384901,0.384925,0.384577,0.384927,0.384837,0.382111,0.384737,0.384723,0.384986,0.384913,0.384934,0.384783,0.384827,0.384498,0.384526,0.38628,0.384496,0.38415,0.384508,0.384396,0.384504,0.384499,0.384681,0.384842,0.385043,0.384605,0.385583,0.384966,0.384649,0.384999,0.384927,0.38502,0.384751,0.385023,0.384844,0.38458,0.384943,0.384763,0.385018,0.384908,0.385926,0.384853,0.384912,0.385041,0.384807,0.384948,0.384916,0.385066,0.384878,0.384794,0.384728,0.384955,0.384992,0.38479,0.382759,0.384749,0.384794,0.384868,0.384875,0.383336,0.385057,0.384283,0.384942,0.384741,0.384983,0.384879,0.385025,0.385091,0.384866,0.384791,0.384619,0.384758,0.38516,0.385043,0.385229,0.384856,0.384726,0.384835,0.384685,0.383996,0.384709,0.384781,0.384859,0.384883,0.384851,0.384887,0.38482,0.385049,0.384961,0.385028,0.385031,0.384829,0.384715,0.382407,0.385015,0.384733,0.384759,0.384825,0.384729,0.384727,0.383348,0.384423,0.384991,0.384869,0.384733,0.384903,0.384684,0.384395,0.385012,0.384684,0.384922,0.384886,0.384921,0.384929,0.384598,0.384694,0.384532,0.384794,0.384814,0.384847,0.384785,0.38513,0.385059,0.384961,0.384747,0.384652,0.384852,0.384885,0.383336,0.385008,0.384883,0.384684,0.384864,0.384659,0.384671,0.383067,0.384695,0.384909,0.384627,0.384666,0.384574,0.384354,0.385014,0.384879,0.384789,0.384759,0.38477,0.384741,0.38509,0.384816,0.384818,0.384895,0.384866,0.384868,0.384235,0.385288,0.385036,0.385092,0.384906,0.384852,0.384883],"LBP":[89808.1,90183.8,89776.2,89554.4,89503.2,89981.8,89389.2,89676.3,89841.1,89985.4,90204.0,89711.1,86092.6,86695.0,89697.9,90107.2,89247.5,91873.5,84819.8,89903.5,89639.7,90039.7,89786.2,89938.8,89765.4,89851.7,89068.1,89772.1,89259.6,90012.6,89326.3,89345.3,89378.2,89704.5,89658.5,89643.4,90054.7,89013.3,89550.0,89550.0,89529.1,89849.0,89859.0,89402.9,89541.4,89550.0,89401.2,89533.8,89311.8,89879.8,89850.9,89159.6,88879.7,89265.8,89184.9,89640.4,89817.5,89870.7,89660.6,88641.0,89749.7,89818.4,89912.9,89541.3,89650.7,89769.3,89446.6,89503.0,89708.5,89981.0,89449.1,89916.5,89998.6,90177.3,89838.8,89647.2,89742.5,89422.9,89578.9,89861.7,89066.4,89765.3,89762.7,89838.2,89870.9,89949.2,89839.2,90141.4,89759.8,89956.0,89743.3,90295.3,90078.8,89595.7,89742.7,90354.6,89732.4,89859.4,89476.5,89696.0,89579.5,89715.6,89568.3,89819.2,89788.9,90043.5,90060.0,89646.3,90182.6,89741.3,89848.1,90029.7,90795.4,89924.7,89606.7,90126.3,90154.9,89915.3,89774.1,89954.9,90226.3,89919.3,89613.7,89516.0,89738.9,89791.1,89884.6,90025.6,89660.0,90383.3,89823.7,90239.2,89675.6,90710.1,89882.9,90043.3,89774.7,89746.3,89752.4,90109.6,90074.8,90015.0,89883.3,89454.4,90123.8,91079.2,89913.9,91451.8,90301.2,89971.4,90005.4,89784.7,89840.4,90032.2,90538.1,90203.7,89721.5,90377.6,89763.1,89902.1,90082.3,90592.9,90565.4,90985.1,90271.1,90412.6,89613.3,88613.1,90001.8,88568.2,89028.2,89405.8,88990.4,90020.2,90405.3,89875.9,89897.5,89762.0,89825.3,90468.8,89265.4,90005.1,89967.1,89756.0,89804.4,89882.9,89637.3],"EGP":[47.596,47.6203,47.4832,47.5542,47.6711,47.6627,47.8883,47.2509,47.2723,47.0997,47.101,47.4244,47.073,46.9373,46.8259,46.9639,46.9785,46.7311,46.8629,46.8471,46.6798,46.914,47.5729,47.8142,47.493,49.2168,50.1019,50.8143,51.8785,52.3583,52.2546,52.2361,52.3382,52.7027,52.8894,53.5419,54.3463,54.6926,53.1086,53.1332,51.7667,51.9908,52.0056,52.5724,52.8376,53.6397,53.5298,52.7196,52.9168,52.9208,52.8964,53.0922,53.0936,52.2231,52.2339,52.3777,51.9408,51.7955,51.7151,51.8994,50.3824,49.9223,49.9484,49.6201,49.5247,49.226,49.2837,48.85,49.6154,49.8021,50.5437,50.5444,51.0191,51.3598,50.7212,51.0829,51.4663,49.8216,49.784,50.181,49.9608,50.1941,50.8782,50.9138,50.2403,50.0312,50.9125,50.9219,50.9235,51.3603,51.3683,52.1988,52.134,52.0449,51.9142,51.6283,51.4171,51.7805,51.8123,51.783,51.7507,52.0502,52.0995,51.9878,52.3151,52.2161,52.3123,52.6452,52.4281,52.3154,52.3727,52.3713,52.3999,52.3884,52.5822,52.6722,52.8191,53.1018,53.4373,53.1606,53.4609,53.4108,54.4543,54.4991,54.378,55.3011,55.0791,55.2196,54.9893,56.2717,56.1196,56.115,55.9974,55.8789,55.9968,55.8317,55.441,55.3399,54.6573,53.8414,53.8464,53.8523,53.724,53.979,53.3217,53.5523,53.4356,53.5019,53.4521,53.7104,53.6819,53.7393,53.834,53.8198,53.5242,53.8156,54.4179,54.192,54.2126,54.6795,54.8252,54.537,54.8117,54.6448,53.9449,53.8411,53.8256,53.8953,53.9224,53.9186,54.1171,54.0742,54.241,54.238,54.2641,54.0151,54.3175,54.2388,54.2106,54.1889,54.1506,54.2864,54.1538,54.2468,53.9498,53.8006,53.8894],"SEK":[9.30128,9.26798,9.15627,9.15978,9.17092,9.20215,9.23877,9.18266,9.20664,9.22905,9.22164,9.20633,9.00772,8.89785,8.82259,8.92103,8.8947,9.02325,8.92638,8.92427,8.92368,9.02448,9.05559,9.0301,9.03085,9.16027,9.21451,9.28218,9.26806,9.47854,9.2799,9.34333,9.3673,9.43176,9.45957,9.47787,9.48313,9.33303,9.27195,9.1903,9.1893,9.17634,9.24241,9.22035,9.2709,9.2136,9.30178,9.2826,9.26472,9.32188,9.448,9.40267,9.36732,9.30162,9.24958,9.24922,9.39056,9.46059,9.47319,9.44137,9.41621,9.62287,9.59582,9.74034,9.7358,9.73027,9.65398,9.63494,9.63327,9.69935,9.59892,9.6452,9.70319,9.71621,9.71786,9.55059,9.51347,9.48724,9.48105,9.53213,9.52579,9.51827,9.47042,9.47634,9.54114,9.60456,9.63772,9.56923,9.59846,9.70339,9.73622,9.84594,9.8303,9.83578,9.8306,9.85368,9.92415,9.93112,9.91839,9.9184,9.92541,9.98049,9.99752,10.0271,10.0257,10.0376,10.0379,10.0852,10.0447,10.023,9.99557,9.94597,9.99618,9.99609,10.007,10.0226,9.94672,9.95968,9.92767,9.91474,9.91473,9.90946,9.90055,9.90609,9.89145,9.91423,9.93051,9.93054,9.92431,9.94941,9.95435,9.91166,9.82666,9.8265,9.82532,9.79963,9.78315,9.75945,9.70508,9.83853,9.8931,9.89568,9.87153,9.78981,9.87465,9.98531,10.0258,10.0828,10.0774,10.0754,10.0853,10.1469,10.1772,10.1741,10.2269,10.2283,10.1934,10.2827,10.2855,10.2318,10.1963,10.2651,10.2654,10.2837,10.3248,10.3302,10.364,10.3731,10.3711,10.3691,10.3445,10.3506,10.401,10.4385,10.4447,10.4464,10.5021,10.5291,10.6192,10.6515,10.5348,10.5412,10.5408,10.5274,10.51,10.5413,10.4833],"NOK":[10.213,10.137,10.0258,10.0123,10.0338,10.0591,10.0826,10.0899,10.0975,10.0918,10.0902,10.0641,9.84897,9.72955,9.57928,9.63879,9.62598,9.67705,9.58971,9.537,9.50496,9.52216,9.52493,9.54875,9.5108,9.55713,9.66099,9.63277,9.67216,9.74198,9.58108,9.56605,9.76044,9.68684,9.74259,9.75464,9.77283,9.57858,9.5249,9.44962,9.36251,9.38503,9.31267,9.31704,9.32921,9.2971,9.28298,9.3149,9.1961,9.17257,9.309,9.27812,9.2704,9.25184,9.25456,9.24828,9.31783,9.50998,9.51331,9.50691,9.56422,9.77347,9.69889,9.85235,9.93162,9.93314,9.84137,9.79934,9.68737,9.79215,9.66648,9.64683,9.62802,9.5809,9.66553,9.54676,9.49195,9.53032,9.50859,9.4966,9.44267,9.41778,9.3326,9.31007,9.36346,9.3744,9.33853,9.30706,9.26709,9.2889,9.30619,9.42037,9.41033,9.42164,9.42968,9.46427,9.50015,9.52867,9.50785,9.50713,9.5114,9.54687,9.60601,9.64844,9.6175,9.62579,9.62518,9.66416,9.59786,9.56922,9.56952,9.54447,9.5573,9.55833,9.56868,9.57201,9.49743,9.48717,9.45231,9.42824,9.42825,9.42364,9.40656,9.39678,9.36624,9.32694,9.33192,9.34054,9.32435,9.3116,9.33207,9.25727,9.22558,9.20315,9.2038,9.20784,9.28625,9.26785,9.30015,9.32906,9.46641,9.46574,9.4421,9.39492,9.50181,9.56907,9.56978,9.57277,9.57369,9.57439,9.65167,9.64537,9.71416,9.75398,9.77028,9.76874,9.72282,9.83047,9.87089,9.79904,9.73978,9.80636,9.80422,9.82538,9.84997,9.82048,9.86884,9.92642,9.92051,9.90867,9.87954,9.85765,9.84778,9.95266,9.94693,9.9458,10.0179,10.0934,10.141,10.1286,10.0053,10.0073,9.99648,9.96406,9.96438,9.95563,9.93109],"DKK":[6.36495,6.38054,6.32692,6.34531,6.34208,6.34924,6.38757,6.40059,6.42116,6.42026,6.4408,6.41692,6.35796,6.29036,6.23846,6.29846,6.31614,6.32215,6.27117,6.29311,6.29662,6.33422,6.34079,6.33861,6.32424,6.38663,6.42969,6.48063,6.4781,6.53947,6.47796,6.45795,6.44659,6.47589,6.48841,6.47131,6.48933,6.40291,6.3729,6.35367,6.34561,6.35704,6.38803,6.3751,6.38296,6.3751,6.39345,6.37165,6.35642,6.37927,6.4288,6.43875,6.43939,6.42203,6.42073,6.4172,6.43711,6.48663,6.47192,6.46067,6.45424,6.54027,6.52475,6.57498,6.5644,6.55422,6.537,6.53567,6.52729,6.55917,6.51965,6.5364,6.55364,6.5748,6.56951,6.49476,6.48365,6.47084,6.46764,6.48032,6.46055,6.45704,6.39474,6.40177,6.41705,6.4534,6.45594,6.4356,6.43029,6.44313,6.46239,6.5213,6.5085,6.51306,6.51473,6.54226,6.57097,6.57495,6.56255,6.5626,6.56377,6.57978,6.59638,6.60615,6.64287,6.64328,6.6432,6.68309,6.66441,6.65577,6.67072,6.65084,6.67263,6.67292,6.6737,6.68911,6.66744,6.65916,6.65197,6.65099,6.651,6.65671,6.6521,6.65703,6.6491,6.66589,6.67103,6.67128,6.66058,6.6905,6.7209,6.70697,6.68143,6.693,6.6949,6.6828,6.6773,6.65491,6.63798,6.67531,6.70952,6.70952,6.69838,6.65784,6.69709,6.74838,6.75967,6.7826,6.78282,6.78243,6.7909,6.80801,6.81514,6.8033,6.81663,6.81428,6.79453,6.84732,6.83021,6.80895,6.81134,6.83464,6.83366,6.84639,6.88131,6.8967,6.91285,6.9026,6.90171,6.90071,6.88432,6.87755,6.89272,6.92001,6.93094,6.93163,6.95007,6.94308,6.9842,7.00113,6.96813,7.00839,7.00843,6.99787,6.99506,6.99789,6.99485],"CHF":[0.79556,0.795512,0.786387,0.789365,0.788828,0.791069,0.793139,0.797814,0.800918,0.801661,0.802598,0.797546,0.78994,0.776533,0.766745,0.77259,0.775916,0.775486,0.766352,0.769497,0.768583,0.772204,0.77524,0.773166,0.769401,0.77944,0.780271,0.781236,0.782124,0.795337,0.785478,0.788195,0.787949,0.795035,0.79838,0.797345,0.799954,0.790561,0.789224,0.78366,0.783596,0.782695,0.785565,0.787151,0.78893,0.782663,0.784045,0.780605,0.778915,0.781788,0.787565,0.789305,0.784873,0.783135,0.784287,0.783084,0.790703,0.796228,0.799008,0.797025,0.795565,0.808493,0.808583,0.81083,0.80963,0.80949,0.803025,0.8056,0.8037,0.810074,0.805957,0.807802,0.812765,0.818075,0.818525,0.807075,0.809082,0.806496,0.807928,0.811702,0.813246,0.811287,0.799279,0.800618,0.806007,0.809352,0.812894,0.809671,0.809421,0.813889,0.818336,0.825645,0.822121,0.822943,0.820374,0.821661,0.824599,0.829254,0.828535,0.828379,0.829372,0.83337,0.83462,0.836752,0.829769,0.828895,0.828419,0.830036,0.831752,0.833572,0.83308,0.830071,0.830225,0.830019,0.830932,0.833046,0.831824,0.828645,0.826542,0.824531,0.824516,0.824199,0.824676,0.825407,0.822866,0.821193,0.824977,0.825013,0.823891,0.827491,0.829877,0.828867,0.82232,0.82495,0.824181,0.823188,0.818065,0.817104,0.81441,0.816587,0.819866,0.820385,0.820053,0.818803,0.826124,0.832989,0.835708,0.83879,0.83886,0.838538,0.83935,0.841358,0.843668,0.841764,0.83986,0.839421,0.838695,0.84167,0.834599,0.832119,0.834167,0.836538,0.835948,0.8392,0.847739,0.84949,0.853039,0.852105,0.851454,0.853002,0.85421,0.855305,0.859473,0.860892,0.862663,0.861653,0.865197,0.867742,0.87139,0.872797,0.866498,0.868987,0.869606,0.867555,0.866135,0.865811,0.864081],"PLN":[3.58949,3.59221,3.57666,3.58079,3.59036,3.5849,3.59953,3.6056,3.62,3.61839,3.63803,3.62822,3.57514,3.54752,3.51498,3.55512,3.57275,3.57091,3.53197,3.55096,3.54895,3.57682,3.58224,3.57661,3.57455,3.62316,3.67565,3.72716,3.6916,3.74663,3.6945,3.69475,3.67873,3.7085,3.71876,3.7155,3.71434,3.65003,3.62829,3.61055,3.59937,3.60365,3.62909,3.61995,3.62895,3.62095,3.64294,3.60796,3.60655,3.62612,3.65243,3.66462,3.65457,3.63741,3.63218,3.63305,3.65463,3.68135,3.67584,3.67037,3.67239,3.7303,3.71857,3.77205,3.76716,3.77145,3.75228,3.75055,3.78148,3.80377,3.77429,3.79378,3.79416,3.79523,3.79884,3.74309,3.73603,3.72281,3.71913,3.72869,3.72296,3.72778,3.69311,3.69554,3.71292,3.74789,3.74599,3.71263,3.70745,3.72968,3.73868,3.80632,3.79891,3.80092,3.78774,3.806,3.84864,3.85343,3.83824,3.83436,3.83998,3.84931,3.85534,3.85576,3.88864,3.89378,3.89597,3.92345,3.90609,3.89526,3.90752,3.8932,3.91494,3.91684,3.91748,3.92539,3.89775,3.89222,3.88869,3.88755,3.88807,3.89277,3.88636,3.88908,3.87603,3.90409,3.92994,3.93031,3.92444,3.94164,3.95739,3.9494,3.92335,3.94725,3.94673,3.9466,3.94746,3.93064,3.89572,3.93302,3.94331,3.94571,3.9346,3.90522,3.93848,3.98223,3.98305,3.9964,3.99646,3.99766,3.9971,4.01204,4.02436,4.04071,4.066,4.06584,4.04613,4.08921,4.08595,4.0738,4.07959,4.0837,4.08503,4.09203,4.09544,4.08832,4.10543,4.10891,4.1089,4.10618,4.09027,4.08916,4.11314,4.13662,4.14201,4.14238,4.15301,4.14104,4.17969,4.18535,4.14461,4.15301,4.15302,4.14623,4.13777,4.15843,4.14224],"RUB":[80.4823,80.5449,78.033,78.7176,78.5033,78.8484,80.6414,80.4541,79.0397,78.7138,77.8025,77.5176,75.9793,75.5085,76.5448,75.9888,76.9985,76.7927,77.0055,77.2255,76.8651,76.7697,76.7446,76.6103,77.0832,77.4453,78.6735,79.6276,79.1601,80.176,82.3733,82.8225,81.9235,81.3765,81.5139,80.3236,79.9937,78.4401,77.1045,76.1747,76.3744,76.2612,75.0998,75.274,75.3228,74.9726,75.002,74.6501,74.4822,73.6372,72.871,71.4462,71.5277,71.6037,70.8639,71.2434,73.7169,73.6791,71.9953,72.5119,72.4273,73.0808,73.1405,74.898,78.941,78.6997,77.187,77.1199,76.0156,76.8091,77.479,78.2992,78.2895,78.1858,77.9576,79.7382,79.365,80.9801,81.6055,82.4623,84.1604,85.0282,82.7936,82.7505,85.318,86.0193,86.8248,85.8232,86.2372,83.9603,84.534,84.2291,84.085,84.1649,83.7583,84.2975,84.8403,85.0131,84.3831,84.3364,84.3805,84.5085,83.7408,83.4014,83.3667,83.6782,83.3164,83.8602,84.8398,84.768,85.4979,84.9873,85.1798,85.166,85.1974,83.916,83.8652,83.6418,83.7577,82.6177,84.1211,84.2261,82.7896,82.5036,81.4713,81.8907,80.3193,80.3315,81.4857,80.7954,80.4909,80.4945,81.285,80.7645,80.3126,80.6319,81.2478,81.6839,81.7976,81.5141,82.0022,81.9344,81.8515,82.5043,83.2055,83.0898,82.8036,82.8472,82.8401,82.5509,82.5979,82.2172,82.3765,81.742,82.0285,81.4979,81.2953,81.8577,81.9972,82.4243,82.3402,81.8046,82.2629,82.1409,83.0414,83.0218,82.8193,83.396,82.9448,83.3964,83.47,82.6382,82.4718,82.8105,83.0266,83.0278,83.2493,83.0624,83.6182,83.803,83.5035,83.2764,83.5284,83.4543,82.7484,82.674,82.7631],"CAD":[1.3786,1.3798,1.36764,1.36741,1.36852,1.37063,1.37531,1.3863,1.39166,1.38956,1.39158,1.38701,1.37938,1.36805,1.35436,1.36198,1.36436,1.368,1.35496,1.36145,1.36166,1.36879,1.3685,1.36919,1.36446,1.36627,1.36578,1.35711,1.35869,1.37161,1.36944,1.3724,1.37468,1.38514,1.38904,1.39001,1.39454,1.38414,1.38435,1.37885,1.37006,1.36995,1.36734,1.36785,1.36875,1.35975,1.36216,1.36604,1.36863,1.37081,1.375,1.37536,1.382,1.38085,1.37881,1.38095,1.39031,1.39349,1.39477,1.39886,1.40105,1.41577,1.41879,1.42295,1.41919,1.42185,1.42033,1.42183,1.41451,1.41657,1.40494,1.40212,1.41053,1.40942,1.41165,1.40225,1.40333,1.40086,1.39466,1.393,1.38732,1.38722,1.37731,1.37977,1.38843,1.39059,1.39165,1.38344,1.38046,1.38437,1.38738,1.39898,1.39957,1.40016,1.40265,1.40839,1.41079,1.41486,1.41419,1.41428,1.41492,1.41884,1.41979,1.42484,1.42147,1.42506,1.42475,1.42847,1.42686,1.4225,1.4262,1.42098,1.42554,1.42578,1.42613,1.42699,1.41979,1.42007,1.41738,1.41416,1.41417,1.41218,1.40619,1.40619,1.40352,1.40077,1.40048,1.40037,1.40057,1.40122,1.40646,1.39865,1.39748,1.39747,1.39695,1.39801,1.39705,1.39718,1.39522,1.40442,1.41296,1.41188,1.41031,1.41179,1.42033,1.42581,1.42612,1.4271,1.42709,1.4274,1.43015,1.43195,1.43339,1.43166,1.43438,1.43456,1.43175,1.43514,1.42867,1.42192,1.42341,1.42473,1.4263,1.42625,1.42687,1.42392,1.42734,1.42329,1.42353,1.42237,1.42519,1.42563,1.43224,1.43688,1.43796,1.43748,1.44151,1.44153,1.4467,1.44652,1.44223,1.44281,1.44268,1.44059,1.43628,1.43619,1.43526],"AUD":[1.51504,1.51204,1.48989,1.4903,1.49181,1.49389,1.49787,1.48881,1.49566,1.4955,1.49655,1.48998,1.46134,1.44418,1.42083,1.43657,1.42372,1.42598,1.41058,1.41092,1.4117,1.41462,1.41232,1.41127,1.40436,1.40768,1.421,1.43121,1.40163,1.43209,1.40672,1.42417,1.4329,1.45048,1.45656,1.45191,1.45124,1.41768,1.41523,1.41121,1.39626,1.39783,1.39999,1.40154,1.3962,1.38812,1.39694,1.38678,1.38303,1.37873,1.39908,1.40686,1.4028,1.39505,1.39725,1.39195,1.40216,1.42005,1.42391,1.4196,1.41795,1.43028,1.42753,1.44962,1.45064,1.45222,1.44185,1.43996,1.43641,1.44326,1.42916,1.43236,1.42817,1.43194,1.42966,1.42379,1.42249,1.41773,1.41506,1.4171,1.41152,1.40721,1.40271,1.39527,1.39217,1.39629,1.40076,1.38809,1.38595,1.39764,1.39863,1.40693,1.40338,1.40255,1.40411,1.40801,1.42281,1.42592,1.42336,1.42338,1.42287,1.42475,1.4342,1.4399,1.44186,1.43772,1.43826,1.44144,1.43497,1.43488,1.43769,1.43185,1.43148,1.43151,1.43389,1.43646,1.42868,1.4385,1.4395,1.43952,1.43953,1.43375,1.42839,1.42591,1.42544,1.42565,1.42143,1.42169,1.42256,1.42265,1.42192,1.41746,1.42121,1.42212,1.42262,1.4239,1.43246,1.43286,1.42675,1.45138,1.45629,1.45631,1.45085,1.44463,1.45423,1.46361,1.47145,1.47599,1.47633,1.48013,1.48452,1.48775,1.49372,1.49812,1.51041,1.51037,1.50509,1.50873,1.52178,1.50659,1.50043,1.50419,1.50329,1.50798,1.50841,1.5056,1.5109,1.51898,1.51908,1.51773,1.52021,1.51919,1.52129,1.53298,1.53352,1.53425,1.54182,1.55298,1.56261,1.56159,1.54707,1.54793,1.54776,1.54397,1.54232,1.54095,1.53292],"NZD":[1.73457,1.73732,1.70967,1.7141,1.72149,1.73314,1.73767,1.73385,1.74482,1.74302,1.7385,1.72181,1.69032,1.67565,1.65099,1.66073,1.65623,1.66255,1.65256,1.65669,1.65744,1.67329,1.67347,1.67311,1.66679,1.68165,1.6908,1.70212,1.69556,1.7307,1.70629,1.7126,1.71214,1.73314,1.74305,1.74845,1.75894,1.72365,1.7138,1.70554,1.69954,1.70136,1.69879,1.70634,1.70679,1.69578,1.70466,1.68437,1.68156,1.68668,1.71176,1.71302,1.70966,1.70818,1.67935,1.67521,1.70235,1.7252,1.71834,1.71484,1.72124,1.74552,1.74608,1.77199,1.7737,1.76443,1.75176,1.75474,1.72836,1.736,1.71058,1.71158,1.71624,1.72735,1.73211,1.70382,1.69929,1.69794,1.69653,1.70376,1.6973,1.69613,1.67633,1.67334,1.68251,1.69111,1.71236,1.70065,1.70747,1.71766,1.72886,1.74635,1.74847,1.74619,1.74292,1.7532,1.76226,1.76938,1.7653,1.76533,1.76258,1.76734,1.77286,1.7796,1.78126,1.78095,1.78099,1.78874,1.78658,1.78427,1.78494,1.77807,1.78167,1.77713,1.78486,1.78751,1.77777,1.77762,1.76874,1.76935,1.76936,1.7681,1.76001,1.76207,1.75893,1.75573,1.7541,1.7541,1.75383,1.75434,1.7833,1.77891,1.77327,1.77595,1.77581,1.78019,1.7769,1.78568,1.77293,1.7987,1.80378,1.80376,1.78722,1.7746,1.78274,1.80097,1.80473,1.81065,1.81061,1.8109,1.81797,1.82154,1.81793,1.81478,1.82741,1.82795,1.82558,1.8348,1.83247,1.82388,1.8227,1.82974,1.82958,1.83507,1.84341,1.84279,1.85682,1.85901,1.85886,1.8562,1.85107,1.84572,1.85057,1.85654,1.8574,1.85696,1.86348,1.86508,1.87506,1.88013,1.86785,1.86775,1.86878,1.86601,1.86376,1.86411,1.85612],"JPY":[155.78,157.753,155.604,156.574,156.178,156.607,157.122,156.902,157.894,159.345,158.191,158.041,158.678,154.079,153.077,154.743,156.192,157.199,155.427,153.094,153.083,154.882,155.01,155.573,156.053,157.227,157.492,158.654,159.083,159.651,158.94,159.242,158.6,159.512,159.772,159.421,159.651,158.521,159.255,159.143,159.392,158.922,159.516,159.375,159.619,157.073,157.229,156.895,157.159,157.963,158.765,158.843,159.21,158.944,159.358,159.47,159.82,160.33,160.361,160.222,160.27,161.375,161.677,161.738,161.751,162.789,161.382,161.873,161.466,162.087,162.12,162.409,163.143,163.854,163.703,160.84,156.544,157.724,157.823,159.423,159.32,159.534,158.956,158.919,159.337,160.081,160.23,156.234,153.326,154.388,154.066,156.093,156.869,157.025,157.522,157.625,157.988,158.372,157.295,157.295,157.737,157.477,157.137,158.322,157.848,157.858,157.854,158.075,158.111,158.439,158.224,158.074,158.318,158.305,158.387,158.303,158.189,157.716,157.886,158.027,158.028,158.067,158.229,158.063,157.728,156.944,156.836,156.84,156.86,157.604,157.829,157.858,157.503,157.576,157.573,157.698,157.837,157.949,157.897,157.814,158.481,158.48,158.297,157.989,158.799,159.862,159.968,159.679,159.688,159.425,159.196,159.29,159.566,159.111,158.55,158.559,158.964,159.36,159.093,159.188,159.325,159.562,159.555,159.672,160.067,160.853,160.893,160.73,160.695,160.691,160.552,161.29,161.231,161.186,161.354,161.156,161.878,161.782,162.088,162.116,161.096,161.795,161.765,161.738,161.573,161.682,161.843],"CNY":[7.04345,7.04107,7.0279,7.00679,7.00269,6.9966,6.98218,6.99527,6.98184,6.97854,6.9691,6.96175,6.96553,6.95597,6.94835,6.95218,6.93458,6.93899,6.90996,6.90566,6.90938,6.90871,6.90948,6.87216,6.85819,6.88167,6.90229,6.91941,6.87878,6.89927,6.8843,6.8863,6.8935,6.91331,6.91317,6.88432,6.88489,6.83149,6.82804,6.8304,6.82155,6.81775,6.8248,6.8363,6.83745,6.82825,6.83025,6.80185,6.80075,6.78659,6.81024,6.81026,6.7957,6.7855,6.77142,6.76845,6.77613,6.76696,6.77428,6.76245,6.76075,6.76947,6.77851,6.80188,6.79896,6.79408,6.78015,6.7934,6.78032,6.78389,6.76799,6.77862,6.77051,6.77267,6.76778,6.74865,6.75318,6.74726,6.74762,6.74608,6.74235,6.74315,6.72245,6.7222,6.72034,6.72702,6.72238,6.71297,6.71074,6.71142,6.70808,6.70819,6.7016,6.69611,6.69623,6.70468,6.71435,6.71297,6.71282,6.71521,6.71348,6.70778,6.70523,6.70539,6.70689,6.70495,6.70767,6.70513,6.70517,6.70536,6.70331,6.69745,6.69685,6.70036,6.69309,6.69576,6.69182,6.69255,6.68946,6.6873,6.6869,6.68315,6.67881,6.67871,6.67476,6.6732,6.67249,6.67131,6.66976,6.66822,6.66764,6.66229,6.65976,6.6565,6.65644,6.64923,6.6714,6.68404,6.66933,6.66931,6.67549,6.6755,6.67491,6.67066,6.6743,6.66846,6.6711,6.6714,6.67169,6.67053,6.66588,6.6662,6.66624,6.66907,6.67186,6.6729,6.6678,6.66472,6.67107,6.66095,6.65512,6.65672,6.65587,6.65451,6.66446,6.66108,6.66059,6.66472,6.66992,6.66654,6.67228,6.67468,6.67406,6.68179,6.67881,6.67995,6.69136,6.70084,6.71163,6.71613,6.70595,6.7057,6.70492,6.70595,6.70756,6.70728,6.68335],"KRW":[1474.9,1475.42,1463.99,1445.53,1433.89,1441.98,1447.86,1450.02,1457.98,1478.0,1473.07,1478.21,1468.9,1441.48,1428.14,1450.84,1450.31,1463.8,1454.87,1443.82,1442.43,1450.75,1446.83,1435.65,1439.66,1465.78,1474.04,1493.63,1481.25,1498.76,1485.96,1504.74,1498.5,1504.03,1511.38,1521.26,1511.68,1478.13,1484.57,1483.13,1480.63,1475.4,1483.54,1476.64,1475.89,1471.32,1474.82,1464.51,1474.86,1493.11,1497.99,1508.23,1520.82,1507.4,1503.12,1514.37,1528.04,1549.33,1524.73,1518.36,1512.63,1538.89,1537.73,1547.04,1535.71,1556.46,1527.11,1522.76,1509.04,1508.23,1484.03,1487.63,1482.55,1459.14,1463.8,1437.69,1431.59,1418.64,1407.76,1415.79,1416.47,1411.2,1381.59,1383.97,1380.15,1375.31,1370.37,1345.51,1340.07,1345.05,1344.33,1380.18,1386.18,1383.83,1358.38,1352.31,1371.19,1361.27,1354.92,1354.98,1358.07,1358.19,1355.17,1357.74,1356.55,1343.04,1343.25,1346.58,1342.46,1338.62,1337.43,1341.28,1340.29,1340.39,1335.78,1345.24,1337.68,1348.25,1343.15,1334.71,1334.6,1331.89,1325.61,1325.12,1323.05,1324.26,1323.47,1324.1,1321.55,1324.16,1342.16,1336.07,1336.87,1333.53,1336.0,1342.48,1340.7,1340.78,1342.96,1361.38,1364.28,1364.34,1352.47,1336.79,1333.53,1331.27,1334.77,1337.04,1336.74,1333.88,1337.0,1332.96,1329.3,1335.89,1345.95,1346.04,1344.07,1342.76,1342.4,1342.84,1335.92,1333.75,1334.51,1329.21,1328.17,1325.83,1315.4,1317.02,1318.75,1314.0,1320.91,1321.29,1322.59,1326.2,1325.19,1325.19,1325.12,1340.96,1355.38,1349.13,1343.77,1344.08,1345.73,1335.57,1338.78,1338.93,1334.41],"INR":[90.4042,89.5827,89.5561,89.8574,89.9514,89.9342,90.0876,89.9272,90.2759,90.254,90.743,90.948,91.5901,91.5213,92.0077,91.6729,90.3932,90.5751,90.7152,90.6255,90.606,90.7569,90.7607,90.8858,91.0801,91.691,91.6089,92.3116,92.208,92.5237,92.3703,94.1468,93.5339,94.1543,93.3373,92.9708,92.8787,92.4476,93.1062,93.3075,92.9894,92.6038,94.1305,94.2505,94.7719,94.8916,95.2934,94.4584,94.8721,95.7109,96.0927,96.8063,95.7011,95.3803,95.5812,94.8353,95.6831,95.0297,95.4224,95.1602,94.5978,94.3306,94.4154,94.3153,94.5239,94.7166,95.4933,95.3421,95.3372,95.6485,96.3482,96.3889,96.3443,96.4956,95.7506,95.4807,95.1641,95.068,95.2268,95.4506,95.5916,95.6739,95.7353,95.7019,95.553,95.4215,94.9469,94.4324,94.6603,95.7264,95.6739,95.8534,95.9546,95.7709,95.7557,95.631,95.8463,95.9325,95.7159,95.77,95.9424,96.0853,95.9654,95.9763,96.2864,96.1869,96.177,96.4435,96.4181,96.5358,96.7564,96.5682,96.5884,96.7137,95.7405,95.2337,94.9475,94.961,94.715,94.9711,95.029,94.8164,94.7602,94.5822,94.3908,94.7822,94.9459,94.9402,94.9572,95.2253,95.1401,95.2592,95.2478,94.9182,95.0069,94.8571,94.8664,94.7796,94.5287,94.13,94.0653,94.0041,93.8665,93.622,93.6884,93.7361,94.2145,94.2658,94.2596,94.1106,93.5567,93.3261,93.3183,92.9867,92.6552,92.6777,92.8066,92.8671,92.2919,92.5094,92.8493,92.98,92.9711,92.5722,92.4952,93.0032,93.0537,93.0389,93.1584,92.8729,92.5579,92.5424,92.7491,92.3961,92.3717,92.364,92.1656,91.985,92.1359,92.2605,92.3044,92.435,92.361,92.3465,92.5117,92.8601,92.8624],"SGD":[1.29176,1.29306,1.28221,1.2844,1.28544,1.28399,1.28811,1.28378,1.28739,1.28912,1.28875,1.28579,1.28073,1.26816,1.2631,1.27048,1.26963,1.27165,1.26468,1.26355,1.26232,1.26694,1.26663,1.26552,1.26495,1.27228,1.27816,1.28286,1.27628,1.28368,1.27637,1.28225,1.27793,1.2854,1.28774,1.28698,1.28702,1.2756,1.2741,1.27351,1.27279,1.2724,1.27661,1.2761,1.27669,1.2726,1.27702,1.26907,1.26947,1.2727,1.28041,1.28122,1.27981,1.27721,1.27717,1.27767,1.28326,1.29067,1.28737,1.28465,1.28319,1.29306,1.29281,1.29673,1.2944,1.29659,1.29128,1.29193,1.29044,1.29433,1.28865,1.29148,1.29186,1.29061,1.29166,1.28462,1.28157,1.28057,1.27959,1.28081,1.27915,1.27791,1.27042,1.2696,1.27127,1.27353,1.27354,1.26864,1.2648,1.2684,1.26901,1.27636,1.27602,1.27553,1.27549,1.2761,1.28014,1.27938,1.27763,1.27763,1.2778,1.27866,1.2781,1.27974,1.27942,1.27936,1.27903,1.28188,1.27948,1.27929,1.28042,1.2791,1.28063,1.28013,1.28024,1.28064,1.28042,1.28187,1.28118,1.27957,1.27962,1.27942,1.27779,1.27776,1.27715,1.27765,1.27813,1.27722,1.27814,1.28061,1.28184,1.28054,1.27796,1.27826,1.27822,1.27871,1.28012,1.27989,1.27642,1.28046,1.2826,1.28252,1.28101,1.27749,1.28181,1.28542,1.28697,1.28806,1.28795,1.28822,1.2884,1.28979,1.28991,1.28987,1.29015,1.28976,1.28935,1.29148,1.29134,1.28984,1.28912,1.29078,1.29032,1.29022,1.29293,1.29443,1.29479,1.29557,1.29543,1.29488,1.29311,1.29389,1.29357,1.29695,1.29611,1.29625,1.29885,1.30007,1.30355,1.3042,1.30092,1.30215,1.30237,1.30214,1.30127,1.30194,1.29906],"GEL":[2.69201,2.69496,2.69457,2.69039,2.69214,2.69168,2.69512,2.69427,2.69341,2.69419,2.69202,2.69034,2.69072,2.69199,2.68918,2.69087,2.68903,2.69049,2.68458,2.68245,2.67997,2.67655,2.67454,2.67311,2.6694,2.70486,2.72259,2.73039,2.72773,2.72822,2.71316,2.71296,2.71625,2.69757,2.68988,2.68552,2.69185,2.68795,2.69039,2.68975,2.69504,2.6866,2.69002,2.68039,2.69502,2.68039,2.68502,2.67977,2.67502,2.67541,2.67271,2.67002,2.6629,2.66548,2.66232,2.65847,2.65906,2.65817,2.65394,2.65196,2.6504,2.65028,2.64865,2.64409,2.63932,2.63664,2.63128,2.63304,2.62941,2.62834,2.62613,2.62785,2.62249,2.62811,2.62075,2.61978,2.61587,2.61409,2.61381,2.61379,2.60633,2.60669,2.60052,2.59736,2.60377,2.6024,2.60969,2.60656,2.60277,2.60112,2.59808,2.59946,2.59962,2.59875,2.59959,2.60296,2.60934,2.60086,2.6045,2.60074,2.59829,2.59767,2.59812,2.59668,2.59907,2.6014,2.59707,2.5954,2.59549,2.59315,2.59163,2.5961,2.5967,2.59986,2.59243,2.592,2.59896,2.59485,2.59309,2.59291,2.59584,2.59254,2.59587,2.59627,2.59558,2.59292,2.5945,2.59564,2.58847,2.59482,2.594,2.59321,2.59403,2.5979,2.59503,2.59363,2.59276,2.59316,2.59179,2.59128,2.5949,2.5949,2.59132,2.5926,2.58986,2.59002,2.59035,2.5912,2.59294,2.59079,2.59117,2.59117,2.59106,2.59197,2.5968,2.59348,2.58887,2.59094,2.58999,2.5888,2.58841,2.59,2.59087,2.58942,2.58918,2.58819,2.58599,2.5866,2.58873,2.58822,2.58778,2.5876,2.58602,2.58532,2.58487,2.58531,2.58631,2.58528,2.58425,2.58173,2.58501,2.5846,2.585,2.58499,2.58173,2.57835,2.578],"AZN":[1.7,1.70062,1.7,1.7,1.7,1.69997,1.7,1.7,1.70149,1.7,1.7,1.70003,1.7,1.7,1.70221,1.70045,1.7,1.7,1.7,1.70002,1.7,1.7,1.70055,1.70006,1.70101,1.69997,1.7,1.7,1.69999,1.70466,1.70052,1.7,1.7,1.7,1.70001,1.70001,1.70037,1.7,1.70397,1.71556,1.69696,1.70297,1.69911,1.70397,1.70061,1.70397,1.75345,1.69642,1.69811,1.7,1.70189,1.7,1.7,1.69997,1.69999,1.70001,1.7,1.70192,1.7,1.7,1.7,1.7,1.7,1.69995,1.70192,1.70001,1.7,1.7,1.7,1.7,1.69997,1.70093,1.7,1.7,1.7,1.69998,1.7,1.69999,1.70084,1.7,1.7,1.7,1.7,1.7,1.69997,1.70162,1.7,1.7,1.69999,1.7,1.7,1.7,1.70169,1.7,1.7,1.69999,1.70002,1.7,1.7,1.70202,1.70002,1.70001,1.7,1.70003,1.70001,1.7,1.70162,1.70003,1.70002,1.7,1.7,1.7,1.7,1.70136,1.69996,1.70001,1.7,1.70001,1.69999,1.70107,1.70107,1.7,1.69999,1.7,1.7,1.7,1.70122,1.70146,1.7,1.7,1.70001,1.69997,1.7,1.70113,1.7009,1.7,1.70003,1.7,1.70001,1.7,1.70252,1.70252,1.7,1.69997,1.7,1.7,1.7,1.70126,1.70125,1.70006,1.70004,1.70001,1.7,1.69999,1.70129,1.7013,1.69998,1.7,1.69996,1.69991,1.69999,1.70115,1.70116,1.7,1.69998,1.70006,1.7,1.70101,1.70075,1.7,1.7,1.70075,1.7,1.7,1.70101,1.70101,1.70001,1.70001,1.7,1.70003,1.69265,1.70104,1.70105,1.70127,1.7,1.70003,1.7],"AMD":[380.287,384.497,381.571,381.484,381.454,381.341,381.563,380.471,384.189,380.601,379.989,378.928,379.133,379.075,377.955,383.091,376.385,377.688,375.225,377.313,376.595,377.742,376.782,377.473,376.959,377.268,377.039,374.453,377.767,377.41,376.804,377.447,376.804,376.916,377.102,377.037,377.155,374.668,375.73,375.19,372.989,375.404,375.111,371.252,371.43,370.78,370.904,369.185,368.276,368.64,368.263,368.215,367.89,368.01,367.196,368.182,368.516,368.391,368.457,368.245,368.553,368.189,368.149,366.966,368.085,367.87,367.998,367.349,366.456,367.44,365.502,366.838,366.329,365.87,366.378,365.232,364.489,365.584,366.211,365.671,365.825,365.854,364.629,364.641,364.015,364.882,364.015,364.472,363.881,364.222,363.189,364.645,363.445,362.764,363.579,363.565,363.946,363.141,363.544,363.543,364.401,363.575,363.55,364.242,365.0,362.497,362.492,362.256,361.777,361.898,360.623,361.753,362.374,362.377,362.432,362.152,361.73,361.221,361.37,362.348,362.361,362.54,361.493,361.109,361.169,361.001,360.994,361.06,360.565,361.259,359.398,358.753,360.297,360.19,360.625,361.358,360.318,359.04,360.928,360.404,360.33,360.33,360.313,360.847,361.74,363.283,361.832,360.546,360.54,360.791,359.811,359.153,359.088,360.018,360.585,360.604,360.886,361.389,360.523,360.003,360.35,360.128,360.131,361.486,360.034,360.017,360.038,360.045,359.745,360.135,359.448,359.208,358.91,359.286,359.15,359.157,359.149,359.012,359.195,359.747,357.003,358.241,358.241,359.515,358.512,357.258,356.414],"IQD":[1310.14,1310.42,1309.82,1310.36,1309.62,1310.65,1313.34,1311.14,1310.5,1311.32,1310.41,1308.51,1307.95,1303.24,1309.93,1310.46,1307.1,1310.71,1306.67,1311.79,1309.72,1314.89,1310.45,1310.39,1310.36,1313.52,1309.99,1314.93,1314.05,1310.32,1308.23,1310.5,1307.71,1308.65,1310.18,1304.91,1310.28,1302.92,1310.0,1310.0,1310.0,1314.39,1314.47,1307.83,1310.0,1310.0,1310.0,1314.28,1306.52,1310.17,1310.27,1310.92,1310.41,1309.35,1305.14,1310.29,1310.2,1310.11,1310.15,1309.92,1310.22,1310.24,1309.16,1307.53,1310.03,1309.34,1311.4,1308.06,1308.33,1314.16,1305.2,1310.26,1311.69,1310.31,1310.21,1310.31,1306.02,1308.69,1310.19,1310.07,1309.87,1310.21,1311.89,1312.31,1310.92,1310.2,1311.07,1311.46,1310.05,1310.66,1311.36,1317.62,1310.19,1309.07,1310.71,1312.17,1314.93,1310.09,1310.0,1310.26,1311.05,1310.57,1310.43,1310.39,1317.06,1310.48,1310.36,1309.24,1307.34,1310.23,1314.25,1510.45,1423.18,1483.59,1514.18,1510.74,1512.38,1513.64,1515.19,1515.97,1512.22,1520.32,1513.15,1513.33,1516.18,1515.33,1515.36,1511.49,1512.18,1518.33,1519.18,1514.93,1514.24,1516.48,1514.18,1519.89,1514.47,1508.63,1515.78,1518.06,1514.23,1511.8,1519.02,1515.18,1521.87,1532.23,1520.29,1514.26,1512.19,1518.15,1518.39,1515.98,1515.21,1519.18,1515.6,1512.26,1514.38,1522.36,1515.5,1512.99,1515.24,1515.39,1511.77,1523.77,1516.41,1516.76,1515.2,1513.48,1512.48,1514.0,1516.02,1512.95,1515.12,1514.67,1513.16,1510.93,1516.25,1516.38,1513.87,1520.15,1511.18,1515.52,1512.15,1521.24,1518.41,1516.57,1515.35],"XCU":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,6.7805,null,6.7454,null,6.6646,null,6.5888,null,6.5875,null,6.6456,null,6.6597,null,6.7155,null,6.7131,null,6.7299,null,6.5649,null,6.5814,null,6.5863,null,6.5571,null,6.5115,null,6.5051,null,6.672,null,6.5828,null,6.5344,null,6.5553,null,6.4248,null,6.2854,null,6.2775,null,6.3308,null,6.2979,null,6.1278,null,6.0917,null,5.7803,null,5.5551,null,5.6534,null,5.4751,null,5.449,null,5.6448,null,5.564,null,null,5.6111,null,5.6911,null,5.5633,null,5.4932,null,5.4989,null,5.3091,null,5.3483,null,5.4719,null,5.4904,null,5.4953,null]}},"snap":{"age":0,"P":{"XAU":{"p":3636.8,"o":3596.2,"h":3667.7,"l":3595.9},"XAG":{"p":42.64,"o":41.49,"h":42.95,"l":41.48},"XPT":{"p":1387,"o":1344,"h":1401,"l":1343.2},"XPD":{"p":939.3,"o":923.9,"h":955.1,"l":921.8},"XCU":{"p":5.5178,"o":5.4418,"h":5.5558,"l":5.4418}},"R":{"EUR":0.935682,"GBP":0.782904,"TRY":51.6305,"IRR":2897100,"SAR":3.75,"AED":3.6725,"KWD":0.311738,"JOD":0.709,"QAR":3.64,"BHD":0.376,"OMR":0.384883,"LBP":89637.3,"EGP":53.8894,"SEK":10.4833,"NOK":9.93109,"DKK":6.99485,"CHF":0.864081,"PLN":4.14224,"RUB":82.7631,"CAD":1.43526,"AUD":1.53292,"NZD":1.85612,"JPY":161.843,"CNY":6.68335,"KRW":1334.41,"INR":92.8624,"SGD":1.29906,"GEL":2.578,"AZN":1.7,"AMD":356.414},"iq":{"market":1683,"official":1510,"at":1798120563636},"made":1798131139366}}</script>
-<script>(() => {
-  // web.ts
-  (() => {
-    const METALS = ["XAU", "XAG", "XPT", "XPD", "XCU"];
-    const FIAT = "EUR GBP TRY IRR SAR AED KWD JOD QAR BHD OMR LBP EGP SEK NOK DKK CHF PLN RUB CAD AUD NZD JPY CNY KRW INR SGD GEL AZN AMD".split(" ");
-    const PAIRS = { EUR: ["EURUSD", 1], GBP: ["GBPUSD", 1], AUD: ["AUDUSD", 1], CAD: ["USDCAD", 0], CHF: ["USDCHF", 0] };
-    const J = async (u) => {
-      const r = await fetch(u, { signal: AbortSignal.timeout(1e4) });
-      if (!r.ok)
-        throw new Error(r.status + " " + u);
-      return r.json();
-    };
-    const memo = (ttl, fn) => {
-      let v, t = 0, p = null;
-      const f = async () => {
-        if (!p && Date.now() - t > ttl)
-          p = fn(v).then((x) => {
-            v = x;
-            t = f.at = Date.now();
-          }).catch((e) => {
-            t = Date.now() - ttl + Math.min(ttl, 8000);
-          }).finally(() => {
-            p = null;
-          });
-        if (v === undefined || ttl < 3000)
-          await p;
-        return v;
-      };
-      return f;
-    };
-    const HG = { XCU: "HG" };
-    const metals = memo(1500, async (old) => Object.fromEntries(await Promise.all(METALS.map(async (k) => {
-      try {
-        const d = (await J("https://www.okx.com/api/v5/market/ticker?instId=" + k + "-USDT-SWAP")).data[0];
-        return [k, { p: +d.last, o: +d.open24h, h: +d.high24h, l: +d.low24h }];
-      } catch (e) {
-        const p = +(await J("https://api.gold-api.com/price/" + (HG[k] || k))).price;
-        return [k, { ...old?.[k] || { o: 0, h: 0, l: 0 }, p }];
-      }
-    }))));
-    const coinbase = memo(25000, async () => {
-      const r = (await J("https://api.coinbase.com/v2/exchange-rates?currency=USD")).data.rates;
-      return Object.fromEntries(FIAT.filter((k) => k !== "IRR" && +r[k] > 0).map((k) => [k, +r[k]]));
-    });
-    const kraken = memo(4000, async () => {
-      const o = {}, r = (await J("https://api.kraken.com/0/public/Ticker?pair=" + Object.values(PAIRS).map((p) => p[0]).join(","))).result;
-      for (const k in PAIRS) {
-        const [n, inv] = PAIRS[k], d = r[n] || r["Z" + n.slice(0, 3) + "Z" + n.slice(3)];
-        if (d) {
-          const m = (+d.a[0] + +d.b[0]) / 2;
-          o[k] = inv ? 1 / m : m;
-        }
-      }
-      return o;
-    });
-    const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
-    const bonbast = async (d) => +(await J("https://raw.githubusercontent.com/SamadiPour/rial-exchange-rates-archive/main/gregorian/" + d.replaceAll("-", "/"))).usd.sell * 10;
-    const toman = memo(600000, async () => {
-      try {
-        const p = +(await J("https://api.priceto.day/v1/latest/irr/usd")).price;
-        if (p > 0)
-          return p;
-      } catch (e) {}
-      for (let i = 0;i < 5; i++)
-        try {
-          return await bonbast(day(i));
-        } catch {}
-      throw new Error("no toman rate");
-    });
-    const dinar = memo(300000, async () => {
-      const j = await J("https://iraqsm.com/data/fx.json"), m = +(j.parallel.sell || j.parallel.buy), o = +j.official.cbi;
-      if (!(m > 500 && o > 500))
-        throw new Error("odd dinar rate");
-      return { market: m, official: o, at: Date.parse(j.parallel.publishedAt) || Date.now() };
-    });
-    const snap = async (still) => {
-      const [P, c, f, t, iq] = await Promise.all([still ? null : metals(), coinbase(), kraken(), toman(), dinar()]);
-      if (!P && !still || !c)
-        throw new Error("no prices yet");
-      return { age: still ? 1e9 : Date.now() - metals.at, P: P || {}, R: { ...c, ...f, ...t ? { IRR: t } : {} }, iq };
-    };
-    const OK = { 1: ["15m", 96], 7: ["1H", 168], 30: ["4H", 180], 90: ["1Dutc", 90], 365: ["1Dutc", 300] }, KR = { 1: [15, 96], 7: [60, 168], 30: [240, 180], 90: [1440, 90], 365: [1440, 365] }, candleMemo = {};
-    const candles = (k, r) => (candleMemo[k + r] ||= memo(50000, async () => {
-      if (METALS.includes(k))
-        return (await J("https://www.okx.com/api/v5/market/candles?instId=" + k + "-USDT-SWAP&bar=" + OK[r][0] + "&limit=" + OK[r][1])).data.map((a) => [+a[0], +a[4]]).reverse();
-      const [n, inv] = PAIRS[k], res = (await J("https://api.kraken.com/0/public/OHLC?pair=" + n + "&interval=" + KR[r][0])).result, a = Object.values(res).find(Array.isArray);
-      return a.slice(-KR[r][1]).map((x) => [x[0] * 1000, inv ? 1 / +x[4] : +x[4]]);
-    }))();
-    self.nxApi = async (p) => {
-      if (p.startsWith("/snap"))
-        return snap(p.endsWith("?s"));
-      const [, , k, r] = p.split("/");
-      const d = await candles(k, r);
-      if (!d)
-        throw new Error("no candles");
-      return d;
-    };
-    self.nxExtend = async (H) => {
-      const end = H.days.at(-1), n = Math.round((Date.parse(day(0)) - Date.parse(end)) / 86400000);
-      if (n < 1)
-        return false;
-      const step = Math.ceil(n / 60), want = [];
-      for (let i = 0;i < n; i += step)
-        want.push(day(i));
-      if (!want.includes(day(1)) && day(1) > end)
-        want.push(day(1));
-      want.sort();
-      const got = {}, todo = [...want];
-      await Promise.all(Array.from({ length: 8 }, async () => {
-        let d;
-        while (d = todo.pop()) {
-          const [u, t] = await Promise.allSettled([J("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@" + d.replace(/-0?/g, ".") + "/v1/currencies/usd.min.json"), bonbast(d)]);
-          if (u.status === "fulfilled")
-            got[d] = { u: u.value.usd, t: t.status === "fulfilled" ? t.value : null };
-        }
-      }));
-      for (const d of want)
-        if (got[d]) {
-          H.days.push(d);
-          for (const k in H.s) {
-            const v = got[d].u[k.toLowerCase()];
-            H.s[k].push(k === "IRR" ? got[d].t : v > 0 ? METALS.includes(k) ? 1 / v : v : null);
-          }
-        }
-      return true;
-    };
-  })();
-  function client() {
-    const D = document, $ = (i) => D.getElementById(i), OZ = 31.1034768, LB = 2.20462262, DAY = 86400000;
-    const B = JSON.parse($("boot").textContent), H = B.hist;
-    const store = { get(k, d) {
-      try {
-        return JSON.parse(localStorage.getItem("nx-" + k)) ?? d;
-      } catch {
-        return d;
-      }
-    }, set(k, v) {
-      try {
-        localStorage.setItem("nx-" + k, JSON.stringify(v));
-      } catch {}
-    } };
-    const M = {
-      XAU: { n: "زێڕ", f: "#edb72c", u: ["oz", "g", "mq", "kg"] },
-      XAG: { n: "زیو", f: "#c6ccd1", u: ["oz", "g", "kg"] },
-      XPT: { n: "پلاتین", f: "#e2e1da", u: ["oz", "g", "kg"] },
-      XPD: { n: "پالادیۆم", f: "#bdb3ad", u: ["oz", "g", "kg"] },
-      XCU: { n: "مس", f: "#ce8052", u: ["lb", "kg", "t"] }
-    };
-    const UN = { oz: ["ئۆنسە", 1], g: ["گرام", 1 / OZ], mq: ["مسقاڵ", 5 / OZ], kg: ["کیلۆ", 1000 / OZ] }, UC = { lb: ["پاوند", 1], kg: ["کیلۆ", LB], t: ["تەن", LB * 1000] };
-    const one = { oz: "ئۆنسەیەک", g: "گرامێک", mq: "مسقاڵێک", kg: "کیلۆیەک", lb: "پاوندێک", t: "تەنێک" }, unitOf = (m, u) => (m === "XCU" ? UC : UN)[u];
-    const C = [
-      ["EUR", "یۆرۆ", 100, "e"],
-      ["GBP", "پاوەندی بەریتانی", 100, "e"],
-      ["TRY", "لیرەی تورکی", 100, "r"],
-      ["IRR", "تمەنی ئێرانی", 1e6, "r", 10, "بازاڕی ئازاد"],
-      ["SAR", "ڕیاڵی سعوودی", 100, "r"],
-      ["AED", "دیرهەمی ئیماراتی", 100, "r"],
-      ["KWD", "دیناری کوەیتی", 100, "r"],
-      ["JOD", "دیناری ئوردنی", 100, "r"],
-      ["QAR", "ڕیاڵی قەتەری", 100, "r"],
-      ["BHD", "دیناری بەحرەینی", 100, "r"],
-      ["OMR", "ڕیاڵی عومانی", 100, "r"],
-      ["LBP", "لیرەی لوبنانی", 1e6, "r"],
-      ["EGP", "پاوەندی میسری", 100, "r"],
-      ["SEK", "کرۆنی سویدی", 100, "e"],
-      ["NOK", "کرۆنی نەرویجی", 100, "e"],
-      ["DKK", "کرۆنی دانیمارکی", 100, "e"],
-      ["CHF", "فرانکی سویسری", 100, "e"],
-      ["PLN", "زلۆتی پۆڵەندی", 100, "e"],
-      ["RUB", "ڕوبڵی ڕووسی", 1000, "e"],
-      ["CAD", "دۆلاری کەنەدی", 100, "w"],
-      ["AUD", "دۆلاری ئوسترالی", 100, "w"],
-      ["NZD", "دۆلاری نیوزلەندی", 100, "w"],
-      ["JPY", "یەنی ژاپۆنی", 1000, "w"],
-      ["CNY", "یوانی چینی", 100, "w"],
-      ["KRW", "وۆنی کۆریای باشوور", 1000, "w"],
-      ["INR", "ڕووپیەی هیندی", 100, "w"],
-      ["SGD", "دۆلاری سەنگاپووری", 100, "w"],
-      ["GEL", "لاری جۆرجی", 100, "w"],
-      ["AZN", "ماناتی ئازەربایجانی", 100, "w"],
-      ["AMD", "درامی ئەرمەنی", 1000, "w"]
-    ].map(([k, n, q, r, x = 1, note]) => ({ k, n, q, r, x, note })), CM = Object.fromEntries(C.map((c) => [c.k, c]));
-    const FC = { USD: "#a5bd9b", EUR: "#a3b9dc", GBP: "#c5abcd", TRY: "#e0a79a" }, fieldOf = (k) => M[k]?.f || FC[k] || "#d3d6c4";
-    const PL = ["XAU", "XAG", "XPT", "XPD", "XCU", "USD", "EUR", "GBP", "TRY"], FAST = ["EUR", "GBP", "AUD", "CAD", "CHF"];
-    const P = B.snap.P, FX = {}, mv = {};
-    let iq = B.snap.iq, at = B.snap.made || Date.now() - B.snap.age;
-    const prevOf = (k) => {
-      const a = H.s[k], t = new Date().toISOString().slice(0, 10);
-      let i = H.days.length - 1;
-      while (i >= 0 && (H.days[i] >= t || a[i] == null))
-        i--;
-      return a[i];
-    };
-    for (const c of C) {
-      const p = prevOf(c.k);
-      FX[c.k] = { r: B.snap.R[c.k] || p, prev: p };
-    }
-    const S = Object.assign({ sel: "XAU", unit: { XAU: "mq" }, k: 21, gb: "local", prem: null, cur: "iqd", rng: "1", basis: "market", mk: null, reg: "a", sort: null, am: "5", fr: "XAU21", to: "IQD" }, store.get("state", {}));
-    if (!M[S.sel] && S.sel !== "USD" && !CM[S.sel])
-      S.sel = "XAU";
-    const save = () => store.set("state", S);
-    const PREM = 0.022, KT = [24, 22, 21, 18, 14, 12, 9];
-    const prem = () => S.gb === "local" ? S.prem ?? PREM : 0, goldG = (k) => P.XAU.p / OZ * k / 24 * (1 + prem()), byGram = (u) => u === "g" || u === "mq";
-    const mkt = () => S.mk || iq.market, iqd = () => S.basis === "market" ? mkt() : iq.official;
-    const nf = (v, d) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-    const usd = (v) => nf(v, v >= 1e5 ? 0 : v >= 1 ? 2 : v >= 0.01 ? 4 : 6), din = (v) => nf(v, v >= 1000 ? 0 : v >= 10 ? 1 : 2);
-    const pct = (x) => {
-      const z = Math.abs(x) < 0.00005;
-      return { c: z ? "mute" : x > 0 ? "up" : "down", t: (z ? "" : x > 0 ? "▲ " : "▼ ") + nf(Math.abs(x) * 100, 2) + "%" };
-    };
-    const el = (t, c, x) => {
-      const e = D.createElement(t);
-      if (c)
-        e.className = c;
-      if (x != null)
-        e.textContent = x;
-      return e;
-    };
-    const two = (n) => String(n).padStart(2, "0"), dm = (t) => {
-      const d = new Date(t);
-      return d.getDate() + "/" + (d.getMonth() + 1);
-    }, hm = (t) => {
-      const d = new Date(t);
-      return two(d.getHours()) + ":" + two(d.getMinutes());
-    };
-    const digits = (v) => +v.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d.]/g, "");
-    const value = (c) => c.q * c.x / FX[c.k].r, qn = (c) => (c.q === 1e6 ? "1 ملیۆن" : nf(c.q, 0)) + " " + c.n;
-    const chgOf = (k) => M[k] ? P[k].o ? P[k].p / P[k].o - 1 : 0 : FX[k].prev / FX[k].r - 1;
-    const seg = (id, opts, cur, fn) => {
-      const box = $(id);
-      box.replaceChildren(...opts.map(([k, l]) => {
-        const b = el("button", "", l);
-        b.setAttribute("aria-pressed", k === cur);
-        b.onclick = () => fn(k);
-        return b;
-      }));
-      box.hidden = !opts.length;
-    };
-    const cells = {};
-    const live = (group, k, e, f) => {
-      (cells[group] ||= []).push({ k, e, f });
-      write({ k, e, f });
-      return e;
-    };
-    const write = (c, fl = false) => {
-      const v = c.f(), x = typeof v === "number" ? pct(v) : null, t = x ? x.t : v;
-      if (c.e.textContent === t)
-        return;
-      c.e.textContent = t;
-      if (x) {
-        c.e.classList.remove("up", "down", "mute");
-        c.e.classList.add(x.c);
-      } else if (fl && mv[c.k]) {
-        c.e.classList.remove("fu", "fd");
-        c.e.offsetWidth;
-        c.e.classList.add(mv[c.k] > 0 ? "fu" : "fd");
-      }
-    };
-    const quote = (k) => {
-      if (M[k]) {
-        const u = M[k].u.includes(S.unit[k]) ? S.unit[k] : M[k].u[0], kg = k === "XAU" && byGram(u), f = unitOf(k, u)[1] * (kg ? S.k / 24 * (1 + prem()) : 1), q = P[k];
-        return { u, kg, f, v: q.p * f, d: q.o ? (q.p - q.o) * f : 0, h: q.h * f, l: q.l * f, since: "لە 24 کاتژمێردا" };
-      }
-      if (k === "USD")
-        return { f: 1, usd: 1 };
-      const c = CM[k], v = value(c);
-      return { f: 1, v, d: v - c.q * c.x / FX[k].prev, since: "لە دوێنێوە" };
-    };
-    const roll = (t, dir) => {
-      const box = $("px"), old = box.dataset.t || "";
-      if (old === t)
-        return;
-      box.dataset.t = t;
-      box.setAttribute("aria-label", t);
-      const off = t.length - old.length;
-      box.replaceChildren(...[...t].map((c, i) => {
-        const s = el("i", "", c);
-        if (dir && old[i - off] !== c)
-          s.classList.add(dir > 0 ? "ru" : "rd");
-        return s;
-      }));
-    };
-    const heroNums = (dir) => {
-      const k = S.sel, q = quote(k), inD = S.cur === "iqd", ch = $("ch"), eq = $("eq"), hl = $("hl");
-      if (q.usd) {
-        roll(din(iqd() * 100), dir);
-        ch.textContent = "نرخی " + (S.basis === "market" ? "بازاڕ" : "فەرمی");
-        eq.replaceChildren(S.basis === "market" ? "نرخی فەرمی " : "نرخی بازاڕ ", el("span", "n", din((S.basis === "market" ? iq.official : mkt()) * 100)), " دینار");
-        hl.replaceChildren();
-        return;
-      }
-      const m = (v) => inD ? din(v * iqd()) : "$" + usd(v);
-      roll(m(q.v), dir);
-      ch.replaceChildren(el("span", "n", pct(chgOf(k)).t), "  (", el("span", "n", m(Math.abs(q.d))), ") " + q.since);
-      eq.replaceChildren(el("span", "n", inD ? "$" + usd(q.v) : din(q.v * iqd())), inD ? "" : " دینار");
-      const hi = el("span", "", "بەرزترین "), lo = el("span", "", "نزمترین ");
-      if (q.h) {
-        hi.append(el("span", "n", m(q.h)));
-        lo.append(el("span", "n", m(q.l)));
-      }
-      hl.replaceChildren(...q.h ? [hi, lo] : []);
-    };
-    const hero = () => {
-      const k = S.sel, q = quote(k), re = () => {
-        save();
-        $("px").dataset.t = "";
-        hero();
-        chart();
-      };
-      D.documentElement.style.setProperty("--f", fieldOf(k));
-      $("nm").textContent = q.kg ? "زێڕی " + S.k : k === "USD" ? "دۆلاری ئەمریکی" : (M[k] || CM[k]).n;
-      $("per").textContent = q.kg ? one[q.u] + (S.gb === "local" ? "، بازاڕی کوردستان" : "، نرخی جیهانی") : q.u ? "بۆ " + one[q.u] : k === "USD" ? "100 دۆلار بە دینار" : "بۆ " + (CM[k].q === 1e6 ? "1 ملیۆن" : nf(CM[k].q, 0));
-      heroNums(0);
-      seg("kar", q.kg ? [24, 22, 21, 18].map((x) => [x, x]) : [], S.k, (x) => {
-        S.k = x;
-        re();
-      });
-      seg("unit", M[k] ? M[k].u.map((u) => [u, unitOf(k, u)[0]]) : [], q.u, (u) => {
-        S.unit[k] = u;
-        re();
-      });
-      seg("cur", q.usd ? [] : [["usd", "دۆلار"], ["iqd", "دینار"]], S.cur, (c) => {
-        S.cur = c;
-        re();
-      });
-      for (const b of $("plates").children)
-        b.setAttribute("aria-pressed", b.dataset.k === k);
-    };
-    const pick = (k, top) => {
-      S.sel = k;
-      save();
-      $("px").dataset.t = "";
-      hero();
-      chart();
-      if (top)
-        $("hero").scrollIntoView();
-    };
-    const nameOf = (k) => k === "USD" ? "دۆلار" : M[k]?.n || CM[k].n;
-    const tape = () => {
-      cells.tape = [];
-      for (const set of D.querySelectorAll("#tape .set"))
-        set.replaceChildren(...[...Object.keys(M), "USD", ...C.map((c) => c.k)].map((k) => {
-          const b = el("button"), p = el("span", "n"), c = el("span", "n");
-          b.tabIndex = -1;
-          b.onclick = () => pick(k, 1);
-          b.append(el("b", "", k === "USD" ? "100 دۆلار" : M[k] ? M[k].n : qn(CM[k])), p);
-          live("tape", k, p, () => k === "USD" ? din(iqd() * 100) : M[k] ? "$" + usd(P[k].p) : din(value(CM[k]) * iqd()));
-          if (k !== "USD") {
-            b.append(c);
-            live("tape", k, c, () => chgOf(k));
-          }
-          return b;
-        }));
-      const fit = () => {
-        const w = D.querySelector("#tape .set").offsetWidth;
-        D.querySelector("#tape .run").style.animationDuration = Math.max(30, w / 55) + "s";
-      };
-      fit();
-      D.fonts?.ready.then(fit);
-    };
-    const plates = () => {
-      cells.plates = [];
-      $("plates").replaceChildren(...PL.map((k) => {
-        const b = el("button"), h = el("b", "", nameOf(k).replace("ی بەریتانی", "").replace("ی تورکی", "")), p = el("span", "n p"), c = el("span", "n c");
-        b.dataset.k = k;
-        b.style.setProperty("--c", fieldOf(k));
-        b.onclick = () => pick(k);
-        h.append(" ", el("small", "", k === "XCU" ? "پاوند" : M[k] ? "ئۆنسە" : "100"));
-        b.append(h, p, c);
-        live("plates", k, p, () => k === "USD" ? din(iqd() * 100) : M[k] ? "$" + usd(P[k].p) : din(value(CM[k]) * iqd()));
-        if (k === "USD") {
-          c.classList.remove("n");
-          live("plates", k, c, () => "نرخی " + (S.basis === "market" ? "بازاڕ" : "فەرمی"));
-        } else
-          live("plates", k, c, () => chgOf(k));
-        return b;
-      }));
-    };
-    const RG = [["1", "ڕۆژێک"], ["7", "هەفتەیەک"], ["30", "مانگێک"], ["90", "3 مانگ"], ["365", "ساڵێک"]];
-    const fast = (k) => M[k] || FAST.includes(k), ranges = () => RG.filter((r) => r[0] !== "1" || fast(S.sel)), rangeNow = () => ranges().some((r) => r[0] === S.rng) ? S.rng : "30";
-    let raw = [], pts = [], geo = null, job = 0, over = false, tail = false;
-    const daily = (k, r) => {
-      const from = Date.now() - r * DAY, a = H.s[k === "USD" ? "IQD" : k], o = [];
-      H.days.forEach((d, i) => {
-        const t = Date.parse(d);
-        if (a[i] != null && t >= from - DAY / 2)
-          o.push([t, a[i]]);
-      });
-      return o;
-    };
-    const conv = (v) => {
-      const k = S.sel, x = S.cur === "iqd" ? iqd() : 1, c = CM[k];
-      return k === "USD" ? v * 100 : M[k] ? v * quote(k).f * x : c.q * c.x / v * x;
-    };
-    const plot = () => {
-      const k = S.sel;
-      pts = raw.map((p) => [p[0], conv(p[1])]);
-      if (tail && k !== "USD")
-        pts.push([Date.now(), conv(M[k] ? P[k].p : FX[k].r)]);
-      draw();
-    };
-    const chart = async (quiet) => {
-      const k = S.sel, me = ++job, r = rangeNow();
-      seg("rng", ranges(), r, (x) => {
-        S.rng = x;
-        save();
-        chart();
-      });
-      $("cap").textContent = k === "USD" ? "مێژووی نرخی فەرمی، 100 دۆلار بە دینار" : S.cur === "iqd" ? "بە دینار، بە نرخی ئێستای دۆلار" : "بە دۆلار";
-      tail = true;
-      if (!fast(k)) {
-        raw = daily(k, +r);
-        return plot();
-      }
-      if (B.c && B.c.k === k && B.c.r === r) {
-        raw = B.c.d;
-        B.c = null;
-        return plot();
-      }
-      if (!quiet && !M[k]) {
-        raw = daily(k, +r);
-        if (r !== "1")
-          plot();
-      }
-      try {
-        const d = await get("/c/" + k + "/" + r);
-        if (me === job && d.length > 1) {
-          raw = d;
-          plot();
-        }
-      } catch {
-        if (me === job && !quiet) {
-          raw = H.s[k] ? daily(k, Math.max(7, +r)) : [];
-          if (r === "1" && raw.length)
-            $("cap").textContent = "نرخی کۆتایی ڕۆژ لە هەفتەی ڕابردوودا، " + (S.cur === "iqd" ? "بە دینار" : "بە دۆلار");
-          tail = raw.length > 1;
-          plot();
-        }
-      }
-    };
-    const NS = "http://www.w3.org/2000/svg", sv = (t, a, x) => {
-      const e = D.createElementNS(NS, t);
-      for (const i in a)
-        e.setAttribute(i, a[i]);
-      if (x != null)
-        e.textContent = x;
-      return e;
-    };
-    const lab = (v) => S.sel === "USD" || S.cur === "iqd" ? din(v) : "$" + usd(v);
-    const draw = () => {
-      const g = $("chart"), { clientWidth: W, clientHeight: hh } = g, pu = $("pulse");
-      if (!W)
-        return;
-      g.replaceChildren();
-      if (pts.length < 2) {
-        geo = null;
-        pu.hidden = true;
-        g.append(sv("text", { x: W / 2, y: hh / 2, "text-anchor": "middle" }, "هێڵکاری لە بارکردندایە"));
-        return;
-      }
-      g.setAttribute("viewBox", "0 0 " + W + " " + hh);
-      const T = 34, Q = hh - 54, t0 = pts[0][0], t1 = pts.at(-1)[0];
-      let lo = 0, hi = 0;
-      pts.forEach((p, i) => {
-        if (p[1] < pts[lo][1])
-          lo = i;
-        if (p[1] > pts[hi][1])
-          hi = i;
-      });
-      const a = pts[lo][1], b = pts[hi][1], s = b - a || b * 0.01 || 1, R = W - 9, X = (t) => 2 + (t - t0) / (t1 - t0) * (R - 2), Y = (v) => Q - (v - a) / s * (Q - T);
-      geo = { X, Y };
-      let e = "", i = 0;
-      for (let x = 2;x <= R; x += 4) {
-        const t = t0 + (x - 2) / (R - 2) * (t1 - t0);
-        while (i < pts.length - 2 && pts[i + 1][0] < t)
-          i++;
-        const p = pts[i], n = pts[i + 1];
-        e += "M" + x + " " + Y(p[1] + (n[1] - p[1]) * Math.min(1, Math.max(0, (t - p[0]) / (n[0] - p[0] || 1)))).toFixed(1) + "V" + (hh - 26);
-      }
-      g.append(sv("path", { d: e, stroke: "#0c0c0c", "stroke-width": 1, opacity: 0.34 }), sv("path", { d: "M" + pts.map((p) => X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("L"), fill: "none", stroke: "#0c0c0c", "stroke-width": 3, "stroke-linejoin": "round" }), sv("path", { d: "M0 " + (hh - 26) + "H" + W, stroke: "#0c0c0c", "stroke-width": 1.5 }));
-      const mark = (j, up) => {
-        const x = X(pts[j][0]), y = Y(pts[j][1]), t = lab(pts[j][1]), w = t.length * 8.4 + 14, tx = Math.min(W - w / 2 - 1, Math.max(w / 2 + 1, x));
-        g.append(sv("circle", { cx: x, cy: y, r: 4, fill: "#0c0c0c" }));
-        if (!up)
-          g.append(sv("rect", { x: tx - w / 2, y: y + 8, width: w, height: 22, fill: "var(--f)" }));
-        g.append(sv("text", { x: tx, y: up ? y - 13 : y + 24, "text-anchor": "middle", direction: "ltr" }, t));
-      };
-      if (b > a) {
-        mark(hi, 1);
-        mark(lo, 0);
-      }
-      pu.hidden = false;
-      pu.style.transform = "translate(" + X(t1) + "px," + Y(pts.at(-1)[1]) + "px)";
-      const n = W < 480 ? 3 : 5, f = t1 - t0 < 1.5 * DAY ? hm : dm;
-      for (let j = 0;j < n; j++) {
-        const t = t0 + (t1 - t0) * j / (n - 1);
-        g.append(sv("text", { x: j === 0 ? 0 : j === n - 1 ? W : X(t), y: hh - 7, "text-anchor": j === 0 ? "start" : j === n - 1 ? "end" : "middle", direction: "ltr", style: "font-weight:400" }, f(t)));
-      }
-      const hov = sv("g", { id: "hov", visibility: "hidden" });
-      hov.append(sv("path", { stroke: "#0c0c0c", "stroke-width": 1.5 }), sv("circle", { r: 5, fill: "#0c0c0c" }), sv("rect", { fill: "#0c0c0c", height: 28, y: 0 }), sv("text", { y: 19, "text-anchor": "middle", direction: "ltr", style: "fill:#fff" }));
-      g.append(hov);
-      g.setAttribute("aria-label", "هێڵکاری " + $("nm").textContent + ": نزمترین " + lab(a) + "، بەرزترین " + lab(b));
-    };
-    const move = (ev) => {
-      const h = $("hov");
-      if (!h || !geo)
-        return;
-      over = true;
-      const x = ev.clientX - $("chart").getBoundingClientRect().left;
-      let j = 0, m = 1e9;
-      pts.forEach((p, i) => {
-        const d = Math.abs(geo.X(p[0]) - x);
-        if (d < m) {
-          m = d;
-          j = i;
-        }
-      });
-      const [t, v] = pts[j], px = geo.X(t), W = $("chart").clientWidth, span = pts.at(-1)[0] - pts[0][0], s = lab(v) + "   " + dm(t) + (span < 9 * DAY ? " " + hm(t) : span > 200 * DAY ? "/" + new Date(t).getFullYear() : ""), w = s.length * 8 + 18, [l, c, r, tx] = h.children, cx = Math.min(W - w / 2, Math.max(w / 2, px));
-      l.setAttribute("d", "M" + px + " 28V" + ($("chart").clientHeight - 26));
-      c.setAttribute("cx", px);
-      c.setAttribute("cy", geo.Y(v));
-      r.setAttribute("x", cx - w / 2);
-      r.setAttribute("width", w);
-      tx.setAttribute("x", cx);
-      tx.textContent = s;
-      h.setAttribute("visibility", "visible");
-    };
-    for (const e of ["pointermove", "pointerdown"])
-      $("chart").addEventListener(e, move);
-    for (const e of ["pointerleave", "pointerup", "pointercancel"])
-      $("chart").addEventListener(e, (ev) => {
-        if (e === "pointerup" && ev.pointerType === "mouse")
-          return;
-        over = false;
-        $("hov")?.setAttribute("visibility", "hidden");
-      });
-    const dinar = () => {
-      const m = mkt() * 100, o = iq.official * 100, mx = Math.max(m, o);
-      if (D.activeElement !== $("mk"))
-        $("mk").value = nf(m, 0);
-      $("of").textContent = nf(o, 0);
-      $("b1").style.width = m / mx * 100 + "%";
-      $("b2").style.width = o / mx * 100 + "%";
-      $("gap").replaceChildren("جیاوازی ", el("span", "n", nf(Math.abs(m - o), 0)), " دینارە، واتە ", el("span", "n", nf(Math.abs(m / o - 1) * 100, 1) + "%"), ". ", S.mk ? "نرخی بازاڕ خۆت داتناوە." : "نرخی بازاڕ: بۆرسەی کیفاح لە بەغدا، " + dm(iq.at) + " کاتژمێر " + hm(iq.at) + ".");
-      $("rst").hidden = !S.mk;
-      seg("basis", [["market", "بە نرخی بازاڕ"], ["official", "بە نرخی فەرمی"]], S.basis, (b) => {
-        S.basis = b;
-        all();
-      });
-    };
-    $("mk").oninput = (e) => {
-      const v = digits(e.target.value);
-      if (v >= 1e4 && v <= 1e7) {
-        S.mk = v / 100;
-        all();
-      }
-    };
-    $("mk").onblur = () => dinar();
-    $("rst").onclick = () => {
-      S.mk = null;
-      all();
-    };
-    $("g21").oninput = (e) => {
-      const x = digits(e.target.value) / (P.XAU.p / OZ * 21 / 24 * 5 * iqd()) - 1;
-      if (x > -0.15 && x < 0.3) {
-        S.prem = x;
-        all();
-      }
-    };
-    $("g21").onblur = () => goldHead();
-    $("grs").onclick = () => {
-      S.prem = null;
-      all();
-    };
-    for (const i of ["mk", "g21"])
-      $(i).onkeydown = (e) => {
-        if (e.key === "Enter")
-          e.target.blur();
-      };
-    const num = (group, k, tag, f, unit) => {
-      const e = el(tag), s = el("span", "n");
-      e.append(live(group, k, s, f));
-      if (unit)
-        e.append(" " + unit);
-      return e;
-    };
-    const goldHead = () => {
-      const lo = S.gb === "local";
-      $("gt").textContent = lo ? "نرخی جیهانی و " + nf(prem() * 100, 1) + "% جیاوازی بازاڕی کوردستان، بەبێ کرێی دەستکار. مسقاڵێک 5 گرامە. جیاوازییەکە " + (S.prem == null ? "لە 24/12دا بەم ڕێژەیە بوو." : "بەپێی نرخەکەی خۆتە.") : "نرخی زێڕی خاو لە بازاڕی جیهانی، بەبێ کرێی دەستکار. مسقاڵێک 5 گرامە.";
-      seg("gbs", [["local", "بازاڕی کوردستان"], ["world", "نرخی جیهانی"]], S.gb, (b) => {
-        S.gb = b;
-        all();
-      });
-      $("g21").parentElement.hidden = !lo;
-      $("grs").hidden = !lo || S.prem == null;
-      if (D.activeElement !== $("g21"))
-        $("g21").value = nf(goldG(21) * 5 * iqd(), 0);
-    };
-    const metals = () => {
-      cells.metals = [];
-      const td = (...x) => {
-        const t = el("td");
-        t.append(...x);
-        return t;
-      };
-      $("kt").tBodies[0].replaceChildren(...KT.map((k) => {
-        const r = el("tr"), h = el("td", "", k), nt = { 24: "بێگەرد", 21: "باوترین" }[k];
-        if (nt)
-          h.append(" ", el("small", "", nt));
-        r.append(h, ...[1, 5].map((g) => td(num("metals", "XAU", "b", () => din(goldG(k) * g * iqd()), "د.ع"), num("metals", "XAU", "small", () => "$" + usd(goldG(k) * g)))));
-        return r;
-      }));
-      $("mt").tBodies[0].replaceChildren(...Object.keys(M).map((k) => {
-        const cu = k === "XCU", o = () => cu ? P[k].p * LB * OZ / 1000 : P[k].p, g = () => cu ? P[k].p * LB : P[k].p * 1000 / OZ, r = el("tr"), i = el("i"), c = el("span", "n");
-        i.style.background = M[k].f;
-        live("metals", k, c, () => chgOf(k));
-        r.append(td(i, el("strong", "", M[k].n)), td(num("metals", k, "b", () => "$" + usd(o()))), td(num("metals", k, "b", () => "$" + usd(g())), num("metals", k, "small", () => din(g() * iqd()), "د.ع")), td(c));
-        return r;
-      }));
-    };
-    const spark = (k) => {
-      const a = H.s[k].slice(-31).map((v, i) => v ? [i, 1 / v] : 0).filter(Boolean), s = sv("svg", { viewBox: "0 0 130 34", "aria-hidden": "true" });
-      if (a.length < 2)
-        return s;
-      const y = a.map((p) => p[1]), l = Math.min(...y), h = Math.max(...y), flat = (h - l) / h < 0.005;
-      s.append(sv("path", { d: "M" + a.map(([i, v]) => (i / 30 * 130).toFixed(1) + " " + (flat ? 17 : 31 - (v - l) / (h - l) * 28).toFixed(1)).join("L"), fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linejoin": "round" }));
-      return s;
-    };
-    const norm = (s) => s.toLowerCase().replace(/[يێى]/g, "ی").replace(/ك/g, "ک").replace(/ڕ/g, "ر").replace(/ڵ/g, "ل").replace(/ۆ/g, "و").replace(/[ەهة]\u200c?/g, "ه");
-    const table = () => {
-      cells.fx = [];
-      const q = norm($("q").value.trim()), s = S.sort;
-      const L = C.map((c) => ({ c, u: value(c), x: chgOf(c.k) })).filter((o) => (S.reg === "a" || o.c.r === S.reg) && (!q || norm(o.c.n + " " + o.c.k).includes(q)));
-      if (s) {
-        const f = { n: (a, b) => a.c.n.localeCompare(b.c.n, "ckb"), i: (a, b) => b.u - a.u, u: (a, b) => b.u - a.u, c: (a, b) => b.x - a.x }[s[0]];
-        L.sort((a, b) => f(a, b) * s[1]);
-      }
-      for (const h of $("ft").querySelectorAll("th[data-s]")) {
-        if (s && h.dataset.s === s[0])
-          h.setAttribute("aria-sort", s[1] > 0 === (s[0] === "n") ? "ascending" : "descending");
-        else
-          h.removeAttribute("aria-sort");
-      }
-      seg("reg", [["a", "هەموو"], ["r", "ناوچەکە"], ["e", "ئەوروپا"], ["w", "جیهان"]], S.reg, (r) => {
-        S.reg = r;
-        save();
-        table();
-      });
-      const rows = L.map(({ c }) => {
-        const r = el("tr"), h = el("td"), b = el("button", "", qn(c)), sm = el("small"), i = el("td"), u = el("td"), sp = el("td", "sp"), x = el("td"), xs = el("span", "n");
-        sm.append(el("span", "n", c.k), c.note ? "، " + c.note : "");
-        b.append(sm);
-        h.append(b);
-        r.onclick = () => pick(c.k, 1);
-        i.append(num("fx", c.k, "b", () => din(value(c) * iqd())));
-        u.append(num("fx", c.k, "b", () => "$" + usd(value(c))));
-        sp.append(spark(c.k));
-        x.append(live("fx", c.k, xs, () => chgOf(c.k)));
-        r.append(h, i, u, sp, x);
-        return r;
-      });
-      if (!rows.length) {
-        const r = el("tr", "none"), d = el("td", "", "هیچ دراوێک بەم ناوە نییە. ناوێکی کورتتر یان کۆدەکەی بنووسە، وەک EUR.");
-        d.colSpan = 5;
-        r.append(d);
-        rows.push(r);
-      }
-      $("ft").tBodies[0].replaceChildren(...rows);
-    };
-    $("q").oninput = table;
-    for (const h of $("ft").querySelectorAll("th[data-s]"))
-      h.firstChild.onclick = () => {
-        const k = h.dataset.s;
-        S.sort = S.sort?.[0] === k ? S.sort[1] > 0 ? [k, -1] : null : [k, 1];
-        save();
-        table();
-      };
-    const K = { XAU24: ["زێڕی 24 (گرام)", () => goldG(24)], XAU22: ["زێڕی 22 (گرام)", () => goldG(22)], XAU21: ["زێڕی 21 (گرام)", () => goldG(21)], XAU18: ["زێڕی 18 (گرام)", () => goldG(18)], XAGg: ["زیو (گرام)", () => P.XAG.p / OZ], XPTg: ["پلاتین (گرام)", () => P.XPT.p / OZ], XPDg: ["پالادیۆم (گرام)", () => P.XPD.p / OZ], XCUk: ["مس (کیلۆ)", () => P.XCU.p * LB], IQD: ["دیناری عێراقی", () => 1 / iqd()], USD: ["دۆلاری ئەمریکی", () => 1] };
-    for (const c of C)
-      K[c.k] = [c.n, () => c.x / FX[c.k].r];
-    for (const i of ["fr", "to"]) {
-      const s = $(i), ks = Object.keys(K), g = (l, a) => {
-        const o = el("optgroup");
-        o.label = l;
-        o.append(...a.map((k) => new Option(K[k][0], k)));
-        return o;
-      };
-      s.append(g("دراوەکان", ks.slice(8)), g("کانزاکان", ks.slice(0, 8)));
-      s.value = K[S[i]] ? S[i] : i === "fr" ? "XAU21" : "IQD";
-      s.onchange = () => {
-        S[i] = s.value;
-        save();
-        calc();
-      };
-    }
-    $("am").value = S.am;
-    $("am").oninput = (e) => {
-      S.am = e.target.value;
-      save();
-      calc();
-    };
-    $("sw").onclick = () => {
-      [S.fr, S.to] = [$("to").value, $("fr").value];
-      $("fr").value = S.fr;
-      $("to").value = S.to;
-      save();
-      calc();
-    };
-    const calc = () => {
-      const v = $("am").value.trim() ? digits($("am").value) : NaN, o = $("out");
-      if (!(v >= 0)) {
-        o.textContent = "بڕێک بنووسە";
-        return;
-      }
-      const r = v * K[$("fr").value][1]() / K[$("to").value][1]();
-      o.replaceChildren(el("span", "n", nf(r, r >= 1000 ? 0 : r >= 1 ? 2 : r === 0 ? 0 : 6)), " ", el("small", "", K[$("to").value][0]));
-    };
-    const born = Date.now();
-    let ever = false;
-    const status = () => {
-      const now = Date.now(), on = now - at < 25000, s = $("st");
-      if (on)
-        ever = true;
-      s.className = on ? "on" : "";
-      s.children[1].textContent = on ? "ڕاستەوخۆ" : now - born < 12000 ? "پەیوەندی دەبەسترێت" : ever ? "پەیوەندی پچڕا، دووبارە هەوڵ دەدەینەوە" : "دوا نرخی پاشەکەوتکراو";
-      s.children[2].textContent = (on ? "" : dm(at) + " ") + hm(at) + (on ? ":" + two(new Date(at).getSeconds()) : "");
-    };
-    const all = () => {
-      save();
-      $("px").dataset.t = "";
-      hero();
-      dinar();
-      goldHead();
-      for (const g in cells)
-        for (const c of cells[g])
-          write(c);
-      calc();
-      status();
-      plot();
-    };
-    let due = 0;
-    const tick = () => {
-      if (due)
-        return;
-      due = setTimeout(() => {
-        due = 0;
-        heroNums(mv[S.sel]);
-        for (const g in cells)
-          for (const c of cells[g])
-            write(c, true);
-        if (D.activeElement !== $("g21"))
-          $("g21").value = nf(goldG(21) * 5 * iqd(), 0);
-        calc();
-        status();
-        if (!over && mv[S.sel])
-          plot();
-        for (const k in mv)
-          delete mv[k];
-      }, 250);
-    };
-    const setM = (k, q) => {
-      if (!(q.p > 0))
-        return;
-      if (q.p !== P[k].p)
-        mv[k] = q.p > P[k].p ? 1 : -1;
-      P[k] = q;
-    };
-    const setF = (k, r) => {
-      const f = FX[k];
-      if (!f || !(r > 0) || Math.abs(r / f.r - 1) > 0.25)
-        return;
-      if (r !== f.r)
-        mv[k] = r < f.r ? 1 : -1;
-      f.r = r;
-    };
-    const get = async (u) => {
-      if (self.nxApi)
-        return self.nxApi(u);
-      const r = await fetch(u, { signal: AbortSignal.timeout(12000) });
-      if (!r.ok)
-        throw new Error(String(r.status));
-      return r.json();
-    };
-    const last = { m: 0, f: 0 };
-    const stream = (url, hello, ping, on) => {
-      let wait = 1000;
-      const open = () => {
-        const ws = new WebSocket(url), beat = setInterval(() => ws.readyState === 1 && ws.send(ping), 20000);
-        ws.onopen = () => {
-          wait = 1000;
-          ws.send(JSON.stringify(hello));
-        };
-        ws.onmessage = (e) => {
-          if (e.data === "pong")
-            return;
-          try {
-            on(JSON.parse(e.data));
-          } catch {}
-        };
-        ws.onclose = () => {
-          clearInterval(beat);
-          wait = Math.min(wait * 2, 60000);
-          setTimeout(open, wait);
-        };
-        ws.onerror = () => ws.close();
-      };
-      open();
-    };
-    stream("wss://ws.okx.com:8443/ws/v5/public", { op: "subscribe", args: Object.keys(M).map((m) => ({ channel: "tickers", instId: m + "-USDT-SWAP" })) }, "ping", (j) => {
-      for (const d of j.data || []) {
-        const k = String(d.instId).slice(0, 3);
-        if (P[k]) {
-          setM(k, { p: +d.last, o: +d.open24h, h: +d.high24h, l: +d.low24h });
-          last.m = at = Date.now();
-          tick();
-        }
-      }
-    });
-    stream("wss://ws.kraken.com/v2", { method: "subscribe", params: { channel: "ticker", symbol: ["EUR/USD", "GBP/USD", "AUD/USD", "USD/CAD", "USD/CHF"], event_trigger: "bbo" } }, '{"method":"ping"}', (j) => {
-      if (j.channel !== "ticker")
-        return;
-      for (const d of j.data || []) {
-        const [a, b] = String(d.symbol).split("/"), m = (d.bid + d.ask) / 2;
-        if (m > 0) {
-          a === "USD" ? setF(b, m) : setF(a, 1 / m);
-          last.f = at = Date.now();
-          tick();
-        }
-      }
-    });
-    let pulled = 0;
-    const pull = async () => {
-      const now = Date.now(), quiet = now - last.m > 6000;
-      if (D.hidden || now - pulled < (quiet ? 2500 : now - last.f > 20000 ? 4000 : 15000))
-        return;
-      pulled = now;
-      try {
-        const s = await get(quiet ? "/snap.json" : "/snap.json?s");
-        if (Date.now() - last.m > 6000)
-          for (const k in s.P)
-            setM(k, s.P[k]);
-        for (const k in s.R)
-          if (!FAST.includes(k) || Date.now() - last.f > 20000)
-            setF(k, s.R[k]);
-        if (s.iq.market !== iq.market || s.iq.official !== iq.official || s.iq.at !== iq.at) {
-          iq = s.iq;
-          dinar();
-        }
-        at = Math.max(at, Date.now() - s.age);
-        tick();
-      } catch {
-        status();
-      }
-    };
-    setInterval(pull, 1000);
-    setInterval(status, 1000);
-    setInterval(() => D.hidden || over || !fast(S.sel) || chart(true), 60000);
-    D.addEventListener("visibilitychange", () => {
-      if (!D.hidden) {
-        pulled = 0;
-        pull();
-        chart(true);
-      }
-    });
-    tape();
-    plates();
-    metals();
-    table();
-    hero();
-    dinar();
-    goldHead();
-    calc();
-    status();
-    chart();
-    self.nxExtend?.(H).then((more) => {
-      if (!more)
-        return;
-      for (const c of C)
-        FX[c.k].prev = prevOf(c.k);
-      table();
-      if (!fast(S.sel))
-        chart();
-    });
-    const ro = new ResizeObserver(draw);
-    ro.observe($("chart"));
-    D.fonts?.ready.then(draw);
-  }
-  try {
-    client();
-  } catch (e) {
-    console.error(e);
-  }
-})();
+
+<script type="module">
+/* ---------- setup ---------- */
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const COINS={BTC:{n:'بیتکۆین',d:2},ETH:{n:'ئیسیریۆم',d:2},SOL:{n:'سۆلانا',d:3}},CK=Object.keys(COINS);
+const V={okx:{n:'OKX',c:'#101010'},binance:{n:'Binance',c:'#f0b90b'},coinbase:{n:'Coinbase',c:'#0052ff'},kraken:{n:'Kraken',c:'#7132f5'},metamask:{n:'MetaMask',c:'#f6851b'}},VK=Object.keys(V);
+// taker % and withdrawal fee in coin. Approximate, Dec 2026; the visitor can edit every one
+const FEES={okx:[.1,.0001,.0001,.008],binance:[.1,.0002,.0001,.001],coinbase:[.5,.0001,.0002,.001],kraken:[.8,.00015,.00012,.01],metamask:[.875,0,.00002,.00001]};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('arb-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('arb-'+k,JSON.stringify(v))}catch{}}};
+const S=Object.assign({amt:1000,mode:'move',on:['okx','binance','coinbase','metamask'],snd:false,fees:structuredClone(FEES)},store.get('s',{}));
+const save=()=>store.set('s',S);
+const nf=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),sg=(v,d=2)=>(v>=0?'+':'−')+nf(Math.abs(v),d);
+const digits=v=>+v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,'');
+const two=n=>String(n).padStart(2,'0'),clock=t=>{const d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())+':'+two(d.getSeconds())};
+
+/* ---------- order books ---------- */
+class Book{
+  constructor(){this.m=[new Map,new Map];this.t=0;this.via='';this.gas=[0,0];this.dirty=true}
+  snap(b,a,via){const cut=(l,s)=>{l=l.map(x=>[+x[0],+x[1]]).filter(x=>x[0]>0&&x[1]>0);const best=l.length?(s?Math.min:Math.max)(...l.slice(0,50).map(x=>x[0])):0;return new Map(l.filter(x=>Math.abs(x[0]/best-1)<.04))};this.m=[cut(b,0),cut(a,1)];this.touch(via)}
+  up(s,p,q){p=+p;q=+q;q>0?this.m[s].set(p,q):this.m[s].delete(p)}
+  touch(via){this.t=Date.now();this.via=via;this.dirty=true}
+  trim(n){for(const s of[0,1])if(this.m[s].size>n)this.m[s]=new Map([...this.m[s]].sort((x,y)=>s?x[0]-y[0]:y[0]-x[0]).slice(0,n))}
+  sides(){if(this.dirty){this.b=[...this.m[0]].sort((x,y)=>y[0]-x[0]);this.a=[...this.m[1]].sort((x,y)=>x[0]-y[0]);this.dirty=false}return this}
+  get ok(){this.sides();return this.b.length&&this.a.length&&this.b[0][0]<=this.a[0][0]*1.0005&&Date.now()-this.t<(this.via==='dex'?4e4:1.2e4)}
+}
+const bk=Object.fromEntries(VK.map(v=>[v,Object.fromEntries(CK.map(c=>[c,new Book]))]));
+const buyFill=(a,usdt)=>{let left=usdt,q=0;for(const[p,s]of a){const c=p*s;if(c>=left)return q+left/p;q+=s;left-=c}return null};
+const sellFill=(b,qty)=>{let left=qty,u=0;for(const[p,s]of b){if(s>=left)return u+left*p;u+=s*p;left-=s}return null};
+
+/* ---------- one route, with every cost ---------- */
+const route=(c,x,y)=>{
+  const X=bk[x][c],Y=bk[y][c];if(x===y||!X.ok||!Y.ok)return null;const move=S.mode==='move';
+  if(move&&c==='BTC'&&(x==='metamask'||y==='metamask'))return null;          // WBTC cannot be sent to an exchange as BTC
+  const fx=S.fees[x][0]/100,fy=S.fees[y][0]/100,w=move?S.fees[x][1+CK.indexOf(c)]:0,q0=buyFill(X.a,S.amt);if(!q0)return null;
+  const q1=q0*(1-fx)-w;if(q1<=0)return null;const u=sellFill(Y.b,q1);if(u==null)return null;
+  const ps=u/q1,gas=X.gas[0]+Y.gas[1],r={c,x,y,pb:S.amt/q0,ps,gap:q0*ps-S.amt,fb:q0*fx*ps,mv:w*ps,fs:u*fy,gas};
+  r.net=u-r.fs-gas-S.amt;r.pc=r.net/S.amt*100;r.need=(r.fb+r.mv+r.fs+r.gas)/S.amt*100;return r};
+const routes=c=>{const o=[];for(const x of S.on)for(const y of S.on){const r=route(c,x,y);if(r)o.push(r)}return o.sort((a,b)=>b.net-a.net)};
+
+/* ---------- live feeds ---------- */
+const sock=(url,hello,on,ping)=>{let wait=1e3;const open=()=>{let ws;try{ws=new WebSocket(url)}catch{return}const k=ping&&setInterval(()=>ws.readyState===1&&ws.send(ping),2e4);
+  ws.onopen=()=>{wait=1e3;for(const h of hello)ws.send(JSON.stringify(h))};ws.onmessage=e=>{if(e.data==='pong')return;let j;try{j=JSON.parse(e.data)}catch{return}if(on(j)===false)ws.close();else soon()};
+  ws.onclose=()=>{clearInterval(k);wait=Math.min(wait*2,3e4);setTimeout(open,wait)};ws.onerror=()=>ws.close()};open()};
+const crossed=b=>{b.sides();return b.b.length&&b.a.length&&b.b[0][0]>=b.a[0][0]};
+sock('wss://ws.okx.com:8443/ws/v5/public',[{op:'subscribe',args:CK.map(c=>({channel:'books',instId:c+'-USDT'}))}],j=>{if(!j.data)return;const b=bk.okx[j.arg.instId.split('-')[0]];for(const d of j.data){if(j.action==='snapshot')b.snap(d.bids,d.asks,'ws');else{for(const x of d.bids)b.up(0,x[0],x[1]);for(const x of d.asks)b.up(1,x[0],x[1]);b.touch('ws')}}if(crossed(b))return false},'ping');
+sock('wss://data-stream.binance.vision/stream?streams='+CK.map(c=>c.toLowerCase()+'usdt@depth20@100ms').join('/'),[],j=>{if(j.data)bk.binance[j.stream.slice(0,3).toUpperCase()].snap(j.data.bids,j.data.asks,'ws')});
+sock('wss://ws-feed.exchange.coinbase.com',[{type:'subscribe',product_ids:CK.map(c=>c+'-USDT'),channels:['level2_batch']}],j=>{const b=j.product_id&&bk.coinbase[j.product_id.split('-')[0]];if(!b)return;if(j.type==='snapshot')b.snap(j.bids,j.asks,'ws');else if(j.type==='l2update'){for(const[s,p,q]of j.changes)b.up(s==='buy'?0:1,p,q);b.touch('ws');if(crossed(b))return false}});
+sock('wss://ws.kraken.com/v2',[{method:'subscribe',params:{channel:'book',symbol:CK.map(c=>c+'/USDT'),depth:100}}],j=>{if(j.channel!=='book')return;for(const d of j.data){const b=bk.kraken[d.symbol.split('/')[0]];if(j.type==='snapshot')b.snap(d.bids.map(x=>[x.price,x.qty]),d.asks.map(x=>[x.price,x.qty]),'ws');else{for(const x of d.bids)b.up(0,x.price,x.qty);for(const x of d.asks)b.up(1,x.price,x.qty);b.trim(100);b.touch('ws')}if(crossed(b))return false}},'{"method":"ping"}');
+
+const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(9e3)});if(!r.ok)throw new Error(r.status);return r.json()};
+// plain requests, used for any book the stream is not keeping fresh
+const REST={
+  okx:async c=>{const d=(await get(`https://www.okx.com/api/v5/market/books?instId=${c}-USDT&sz=100`)).data[0];return[d.bids,d.asks]},
+  binance:async c=>{const d=await get(`https://data-api.binance.vision/api/v3/depth?symbol=${c}USDT&limit=100`);return[d.bids,d.asks]},
+  coinbase:async c=>{const d=await get(`https://api.exchange.coinbase.com/products/${c}-USDT/book?level=2`);return[d.bids,d.asks]},
+  kraken:async c=>{const d=Object.values((await get(`https://api.kraken.com/0/public/Depth?pair=${c==='BTC'?'XBT':c}USDT&count=100`)).result)[0];return[d.bids,d.asks]}};
+const busy={};
+const poll=()=>{if(document.hidden)return;for(const v in REST)for(const c of CK){const b=bk[v][c],k=v+c;if(busy[k]||Date.now()-b.t<(b.via==='ws'?5e3:2500))continue;busy[k]=1;REST[v](c).then(([x,y])=>{if(b.via==='ws'&&Date.now()-b.t<4e3)return;b.snap(x,y,'rest');soon()}).catch(()=>{}).finally(()=>setTimeout(()=>{busy[k]=0},1500))}};
+setInterval(poll,1e3);setTimeout(poll,2500);
+// MetaMask: a real quote for this amount, both ways
+const USDT='0xdAC17F958D2ee523a2206206994597C13D831ec7',TK={BTC:['0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',8],ETH:['0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',18]},SM='So11111111111111111111111111111111111111112',SU='Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+const units=(q,d)=>d>9?(BigInt(Math.floor(q*1e9))*10n**BigInt(d-9)).toString():String(Math.floor(q*10**d));
+const kyber=async(a,b,n)=>{const r=(await get(`https://aggregator-api.kyberswap.com/ethereum/api/v1/routes?tokenIn=${a}&tokenOut=${b}&amountIn=${n}&gasInclude=true`)).data.routeSummary;return[+r.amountOut,+r.gasUsd]};
+const jup=async(a,b,n)=>[+(await get(`https://lite-api.jup.ag/swap/v1/quote?inputMint=${a}&outputMint=${b}&amount=${n}&slippageBps=50`)).outAmount,.01];
+const dex=async()=>{if(document.hidden)return;const amt=S.amt;for(const c of CK)try{let q,u,g1,g2;
+  if(c==='SOL'){[q,g1]=await jup(SU,SM,units(amt,6));q/=1e9;[u,g2]=await jup(SM,SU,units(q,9))}else{const[t,d]=TK[c];[q,g1]=await kyber(USDT,t,units(amt,6));q/=10**d;[u,g2]=await kyber(t,USDT,units(q,d))}
+  u/=1e6;if(!(q>0&&u>0)||amt!==S.amt)continue;const b=bk.metamask[c];b.m=[new Map([[u/q,Infinity]]),new Map([[amt/q,Infinity]])];b.gas=[g1,g2];b.touch('dex');soon()}catch{}};
+const dexLoop=async()=>{await dex();setTimeout(dexLoop,9e3)};dexLoop();
+
+/* ---------- page ---------- */
+const put=(e,t,dir)=>{if(e.textContent===t)return;const had=e.textContent;e.textContent=t;if(had&&dir){e.classList.remove('fu','fd');void e.offsetWidth;e.classList.add(dir>0?'fu':'fd')}};
+const dot=v=>{const i=el('i','dot');i.style.setProperty('--c',V[v].c);return i};
+const ui={};
+for(const c of CK){const s=el('section','sec'),w=el('div','w coin'),h=el('h2','',COINS[c].n),l=el('div','lad'),hd=el('div','hd'),rt=el('div','rt');h.append(el('small','',c));
+  hd.append(el('span','','بازاڕ'),el('span','','نرخی کڕین'),el('span','','نرخی فرۆشتن'));l.append(hd);const rows={};
+  for(const v of VK){const r=el('div','rw'),n=el('span','v'),a=el('span','p n'),b=el('span','p n'),t=el('div','trk'),i=el('i');i.style.setProperty('--c',V[v].c);t.append(i);n.append(dot(v),V[v].n);r.append(n,a,b,t);l.append(r);rows[v]={r,a,b,i,pa:0,pb:0}}
+  const h3=el('h3'),sub=el('p','mute'),wf=el('div','wf'),need=el('p','need'),L={};
+  for(const[k,t]of[['gap','جیاوازی نرخ'],['fb','کرێی کڕین'],['mv','کرێی ناردن'],['fs','کرێی فرۆشتن'],['gas','کرێی تۆڕ (gas)'],['net','ئەنجام']]){const d=el('div',k==='net'?'sum':''),x=el('span','n');d.append(el('span','',t),x);let bar=null;if(k!=='net'){const tr=el('div','t');bar=el('i');tr.append(bar);d.append(tr)}wf.append(d);L[k]={d,x,bar}}
+  rt.append(h3,sub,wf,need);w.append(h,l,rt);s.append(w);$('coins').append(s);ui[c]={rows,h3,sub,wf,need,L}}
+
+const drawCoin=c=>{const u=ui[c],live=VK.filter(v=>bk[v][c].ok),pr=live.flatMap(v=>[bk[v][c].a[0][0],bk[v][c].b[0][0]]),lo=Math.min(...pr),hi=Math.max(...pr),sp=hi-lo||1;
+  const cand=live.filter(v=>S.on.includes(v)),ba=Math.min(...cand.map(v=>bk[v][c].a[0][0])),bb=Math.max(...cand.map(v=>bk[v][c].b[0][0]));
+  for(const v of VK){const o=u.rows[v],b=bk[v][c],ok=live.includes(v);o.r.classList.toggle('off',!ok||!S.on.includes(v));if(!ok){put(o.a,'–');put(o.b,'–');o.i.style.width=0;continue}
+    const a=b.a[0][0],d=b.b[0][0];put(o.a,nf(a,COINS[c].d),o.pa&&a-o.pa);put(o.b,nf(d,COINS[c].d),o.pb&&d-o.pb);o.pa=a;o.pb=d;const on=S.on.includes(v);
+    o.a.classList.toggle('best',on&&a===ba);o.a.classList.toggle('b',on&&a===ba);o.b.classList.toggle('best',on&&d===bb);o.b.classList.toggle('s',on&&d===bb);
+    const x=Math.min(a,d);o.i.style.left=(x-lo)/sp*96+1+'%';o.i.style.width=Math.abs(a-d)/sp*96+'%'}
+  const r=routes(c)[0];u.wf.hidden=u.need.hidden=!r;
+  if(!r){u.h3.textContent='هێشتا ڕێگایەک نییە';u.sub.textContent=cand.length<2?'لانیکەم دوو بازاڕ پێویستە کە نرخیان گەیشتبێت.':'ئەم بڕە لە قووڵایی بازاڕەکاندا جێی نابێتەوە. بڕێکی کەمتر بنووسە.';return null}
+  u.h3.textContent='لە '+V[r.x].n+' بکڕە، لە '+V[r.y].n+' بیفرۆشە';u.sub.replaceChildren('کڕین بە ',el('span','n',nf(r.pb,COINS[c].d)),'، فرۆشتن بە ',el('span','n',nf(r.ps,COINS[c].d)));
+  const m=Math.max(Math.abs(r.gap),r.fb+r.mv+r.fs+r.gas,.01);let at=0;
+  for(const k of['gap','fb','mv','fs','gas']){const v=k==='gap'?r.gap:-r[k],o=u.L[k];o.d.hidden=k!=='gap'&&!(r[k]>.0005);put(o.x,sg(v));o.x.className='n '+(v>=0?'up':'down');const span=2*m,x0=(Math.min(at,at+v)+m)/span*100;o.bar.style.left=x0+'%';o.bar.style.width=Math.max(.6,Math.abs(v)/span*100)+'%';o.bar.style.background=v>=0?'var(--up)':'var(--down)';at+=v}
+  put(u.L.net.x,sg(r.net)+' USDT');u.L.net.x.className='n '+(r.net>=0?'up':'down');
+  u.need.replaceChildren('بۆ ئەوەی قازانج بکات، دەبێت جیاوازی نرخ لە ',el('span','n',nf(r.need,2)+'%'),' زیاتر بێت. ئێستا ',el('span','n',nf(r.gap/S.amt*100,3)+'%'),'ـە.');return r};
+
+let hist=[],log=[],cur=null,ac=null;
+const beep=()=>{if(!S.snd)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch{}};
+const verdict=r=>{const win=r&&r.net>0;$('vd').classList.toggle('win',!!win);document.title=win?'قازانج '+sg(r.net)+' USDT':'جیاوازی: نرخی BTC و ETH و SOL لە نێوان بازاڕەکان';
+  if(!r){$('vh').textContent='نرخەکان وەردەگیرێن';$('vp').textContent='لانیکەم دوو بازاڕ پێویستە.';$('bn').replaceChildren();return}
+  $('vh').textContent=win?'دەرفەتێک هەیە':'ئێستا قازانج نییە';
+  $('vp').replaceChildren(win?'':'باشترین ڕێگا ئەمەیە و هێشتا زیان دەکات: ',COINS[r.c].n+' لە '+V[r.x].n+' بکڕە و لە '+V[r.y].n+' بیفرۆشە. ',el('span','n',nf(S.amt,0)),' USDT دەبێتە ',el('span','n',nf(S.amt+r.net)),'.');
+  const b=$('bn');if(!b.firstChild)b.append(document.createTextNode(''),el('small','n'));b.firstChild.data=sg(r.net);b.lastChild.textContent='USDT ('+sg(r.pc,3)+'%)';b.className='n '+(win?'':'down');
+  if(win){if(!cur||cur.k!==r.c+r.x+r.y){cur={k:r.c+r.x+r.y,t:Date.now(),r,max:r.net};log.unshift(cur);log.length=Math.min(log.length,30);beep()}cur.end=Date.now();if(r.net>cur.max)cur.max=r.net}else cur=null};
+const drawLog=()=>{const u=$('log');if(!log.length){u.replaceChildren(el('li','mute','هێشتا هیچ ڕێگایەک دوای کرێکان قازانجی نەکردووە.'));return}
+  u.replaceChildren(...log.map(o=>{const l=el('li'),a=el('span','',o.r.c+' لە '+V[o.r.x].n+' بۆ '+V[o.r.y].n+'، '),b=el('span','n up',sg(o.max));a.append(el('span','n',clock(o.t)),'، '+Math.max(1,Math.round((o.end-o.t)/1e3))+' چرکە');l.append(a,b);return l}))};
+const NS='http://www.w3.org/2000/svg',sv=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const i in a)e.setAttribute(i,a[i]);if(x!=null)e.textContent=x;return e};
+const plot=()=>{const g=$('plot'),W=g.clientWidth,H=g.clientHeight;g.replaceChildren();if(!W||hist.length<2)return;g.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const v=hist.map(p=>p[1]),hi=Math.max(.05,...v),lo=Math.min(-.05,...v),t0=hist[0][0],t1=hist.at(-1)[0],X=t=>2+(t-t0)/(t1-t0||1)*(W-12),Y=y=>14+(hi-y)/(hi-lo)*(H-44),z=Y(0);
+  g.append(sv('path',{d:`M0 ${z}H${W}`,stroke:'var(--ink)','stroke-width':1.5}),sv('text',{x:W,y:z-7,'text-anchor':'end'},'0%'),
+    sv('path',{d:'M'+hist.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L'),fill:'none',stroke:v.at(-1)>0?'var(--up)':'var(--down)','stroke-width':2.5,'stroke-linejoin':'round'}),sv('circle',{cx:X(t1),cy:Y(v.at(-1)),r:5,fill:v.at(-1)>0?'var(--up)':'var(--down)'}),
+    sv('text',{x:0,y:H-6,direction:'ltr'},clock(t0)),sv('text',{x:W,y:H-6,'text-anchor':'end',direction:'ltr'},clock(t1)),sv('text',{x:0,y:Math.min(H-26,Math.max(z+20,Y(Math.max(...v))-9)),direction:'ltr'},'max '+sg(Math.max(...v),3)+'%'))};
+
+const seg=(id,o,cur,fn)=>$(id).replaceChildren(...o.map(([k,l])=>{const b=el('button','',l);b.setAttribute('aria-pressed',k===cur);b.onclick=()=>{fn(k);save();controls();render()};return b}));
+const controls=()=>{
+  seg('mode',[['move','کڕین، ناردن، فرۆشتن'],['both','پارە لە هەردوو لا']],S.mode,k=>{S.mode=k;hist=[]});
+  seg('snd',[[true,'بە دەنگ'],[false,'بێ دەنگ']],S.snd,k=>{S.snd=k;if(k)beep()});
+  $('ven').replaceChildren(...VK.map(v=>{const b=el('button');b.append(dot(v),V[v].n);b.setAttribute('aria-pressed',S.on.includes(v));b.onclick=()=>{S.on=S.on.includes(v)?S.on.filter(x=>x!==v):VK.filter(x=>x===v||S.on.includes(x));hist=[];save();controls();render()};return b}));
+  $('hint').textContent=S.mode==='move'?'کۆینەکە لە بازاڕە هەرزانەکە دەکڕیت، دەینێریت بۆ بازاڕە گرانەکە و دەیفرۆشیت. نرخەکە لە کاتی ناردندا دەگۆڕێت، بۆیە ئەنجامی ڕاستەقینە دەکرێت خراپتر یان باشتر بێت.':'پێشوەختە USDT لە یەکێکیان و کۆین لە ئەوی تریان دادەنێیت، و لە هەمان چرکەدا لێرە دەکڕیت و لەوێ دەفرۆشیت. ناردن و چاوەڕوانی نییە، بەڵام دەبێت دواتر باڵانسەکان ڕێک بخەیتەوە.'};
+$('amt').value=nf(S.amt,0);$('amt').oninput=e=>{const v=digits(e.target.value);if(v>=10&&v<=1e6){S.amt=v;hist=[];save();for(const c of CK)bk.metamask[c].t=0;dex();render()}};$('amt').onblur=()=>{$('amt').value=nf(S.amt,0)};
+const fees=()=>$('fees').tBodies[0].replaceChildren(...VK.map(v=>{const r=el('tr'),h=el('td','',V[v].n);r.append(h,...S.fees[v].map((x,i)=>{const t=el('td'),n=el('input');n.value=x;n.inputMode='decimal';n.setAttribute('aria-label',V[v].n+' '+(i?'ناردنی '+CK[i-1]:'کرێی مامەڵە'));if(v==='metamask'&&i===1)n.disabled=true;n.oninput=()=>{const y=digits(n.value);if(y>=0&&n.value.trim()){S.fees[v][i]=y;hist=[];save();render()}};t.append(n);return t}));return r}));
+$('rf').onclick=()=>{S.fees=structuredClone(FEES);save();fees();render()};
+const status=()=>$('st').replaceChildren(...VK.map(v=>{const n=CK.filter(c=>bk[v][c].ok).length,s=el('span',n?'':'off');s.append(dot(v),V[v].n+(n?'':' نییە'));return s}));
+
+let due=0,lastPlot=0,lastSt=0;
+const render=()=>{due=0;const best=CK.map(drawCoin).filter(Boolean).sort((a,b)=>b.net-a.net)[0]||null;verdict(best);const t=Date.now();if(best&&(!hist.length||t-hist.at(-1)[0]>1500)){hist.push([t,best.pc]);if(hist.length>1200)hist=hist.filter((_,i)=>i%2)}
+  if(t-lastPlot>1500){lastPlot=t;plot();drawLog()}if(t-lastSt>1e3){lastSt=t;status()}};
+function soon(){if(!due)due=setTimeout(render,250)}
+controls();fees();status();drawLog();render();setInterval(soon,2e3);const ro=new ResizeObserver(plot);ro.observe($('plot'));
+self.arb={bk,route,routes,S};
 </script>
 </body>
 </html>
