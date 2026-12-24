@@ -122,7 +122,9 @@ details.pf .in{padding:4px 0 22px;display:grid;gap:18px}
 details.pf .in>div>span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
 #more{margin-top:16px;border:1.5px solid var(--ink);min-height:50px;width:100%;font-weight:600}
 select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--ink);border-radius:0;min-height:44px;padding:0 8px}
-#hint{padding-bottom:18px}
+#hint{padding-bottom:14px}#chint{padding-bottom:18px;color:var(--mute);margin-top:-8px}
+.wait{color:var(--mute)}.row .net.wait{font-weight:600}
+#log .lg{display:grid;gap:2px;min-width:0}#log .lg small{font-size:14px}
 </style>
 </head>
 <body>
@@ -136,8 +138,9 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
   <div class="ctl">
     <label for="amt"><span>بڕی پارە (USDT)</span><input id="amt" inputmode="decimal" autocomplete="off"></label>
     <div><span>شێوازی کارکردن</span><div class="seg" id="mode" role="group" aria-label="شێوازی کارکردن"></div></div>
+    <div><span>کرێی مامەڵە</span><div class="seg" id="cut" role="group" aria-label="کرێی مامەڵە"></div></div>
   </div>
-  <p id="hint"></p>
+  <p id="hint"></p><p id="chint"></p>
   <details class="pf"><summary id="vs">پلاتفۆرمەکان و دەنگ</summary><div class="in">
     <div><span>ئەو پلاتفۆرمانەی لە ژماردندا بن. چوارچێوەی پچڕاو واتە ئێستا نرخی ناگات</span><div class="chips" id="ven" role="group" aria-label="پلاتفۆرمەکان"></div></div>
     <div><span>ئاگادارکردنەوە کاتێک دەرفەتێک هەبێت</span><div class="seg" id="snd" role="group" aria-label="دەنگ"></div></div>
@@ -146,7 +149,7 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
 </div>
 
 <section class="sec"><div class="w">
-  <div class="lh"><div><h2>کۆینەکان</h2><p class="mute">نزیکترینیان لە قازانج لە سەرەوەیە. ژمارە گەورەکە ئەنجامە بە USDT، و لە ژێریدا جیاوازیی ئێستا / ئەو جیاوازییەی پێویستە. دەست لە کۆینێک بدە بۆ بینینی هەموو نرخەکان.</p></div><div><div class="seg" id="num" role="group" aria-label="ژمارەی کۆینەکان"></div></div></div>
+  <div class="lh"><div><h2>کۆینەکان</h2><p class="mute">سەوز واتە ئێستا قازانجی هەیە. ئەوانی تر واتە چاوەڕێ بکە: ژمارەکە پێشانی دەدات ئەگەر ئێستا بیکەیت چەند زەرەر دەکەیت. لە ژێریدا جیاوازیی ئێستا / ئەو جیاوازییەی پێویستە.</p></div><div><div class="seg" id="num" role="group" aria-label="ژمارەی کۆینەکان"></div></div></div>
   <div id="list"></div><button id="more"></button>
 </div></section>
 
@@ -156,7 +159,7 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
 </div></section>
 
 <section class="sec"><div class="w">
-  <h2>کرێکان</h2><p class="mute">کرێی مامەڵە بۆ هەژماری ئاساییە. کرێی ناردن نزیکەییە: بۆ Bitget و Bitfinex لە لیستی خۆیانەوەیە، و بۆ زۆربەی کۆینەکان لە شوێنەکانی تر هەمان ژمارەی Bitget دانراوە. ژمارەی ڕاستی خۆت لێرە بینووسە.</p>
+  <h2>کرێکان</h2><p class="mute">کرێی مامەڵە بۆ هەژماری ئاساییە. کرێی ناردن بۆ Binance بە زیندوویی لە لیستی خۆیەوە وەردەگیرێت. بۆ Bitget، Bitfinex و 12 کۆینی MEXC لە لیستی خۆیانەوەیە (24ی 12). بۆ ئەوانی تر نزیکەییە و هەمان ژمارەی Bitgetـە. ژمارەی ڕاستی خۆت لێرە بینووسە.</p>
   <p style="margin-top:14px"><label>کۆین: <select id="wc"></select></label></p>
   <div class="scroll"><table id="fees"><thead><tr><th scope="col">پلاتفۆرم</th><th scope="col">مامەڵە %</th><th scope="col">ناردن (بە کۆین)</th></tr></thead><tbody></tbody></table></div>
   <button class="lnk" id="rf">گەڕانەوە بۆ ژمارەکانی سەرەتا</button>
@@ -166,14 +169,16 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
   <h2>پێش ئەوەی پارە بەکاربهێنیت</h2>
   <ul class="k">
     <li>ئەم پەڕەیە تەنها دەژمێرێت. هیچ کڕین، فرۆشتن یان ناردنێک ناکات و هیچ کلیلێکی API داوا ناکات.</li>
-    <li>پەڕەکە تەنها کاتێک سەوز دەبێت کە قازانجەکە لانیکەم 3 چرکە بەردەوام بێت و هەردوو نرخەکە تازە بن. ئەمە دڵنیایی نییە کە تۆ بتوانیت بەو نرخە بیکەیت.</li>
-    <li>کاتێک کۆینەکە دەنێریت، نرخ دەگۆڕێت. ناردن لە چەند چرکەیەکەوە تا 60 خولەک دەخایەنێت.</li>
-    <li>جیاوازیی گەورە زۆرجار تەڵەیە: واتە ناردنی کۆینەکە داخراوە. دۆخی ناردن لە Gate و Bitget بە زیندوویی دەپشکنرێت (Bitfinex لە 24ی 12). بۆ شوێنەکانی تر، پێش کڕین خۆت لە ئەپەکەیان بیپشکنە.</li>
+    <li>پەڕەکە تەنها کاتێک سەوز دەبێت کە قازانجەکە لانیکەم 0.01%ی بڕەکە بێت، 3 چرکە بەردەوام بێت و هەردوو نرخەکە تازە بن. ئەمە دڵنیایی نییە کە تۆ بتوانیت بەو نرخە بیکەیت.</li>
+    <li>کاتێک کۆینەکە دەنێریت، نرخ دەگۆڕێت. ناردن لە چەند چرکەیەکەوە تا 60 خولەک دەخایەنێت، بۆیە قازانجێکی بچووک دەتوانێت ببێتە زەرەر. لە شێوازی «پارە لە هەردوو لا» ئەم مەترسییە نییە.</li>
+    <li>پێش ناردن دڵنیابە کە هەردوو پلاتفۆرمەکە هەمان تۆڕ بەکاردەهێنن. ناردن بە تۆڕی هەڵە دەتوانێت کۆینەکە لەناو ببات.</li>
+    <li>جیاوازیی گەورە زۆرجار تەڵەیە: واتە ناردنی کۆینەکە داخراوە. دۆخی ناردن لە Binance، Gate و Bitget بە زیندوویی دەپشکنرێت (Bitfinex لە 24ی 12). بۆ شوێنەکانی تر، پێش کڕین خۆت لە ئەپەکەیان بیپشکنە.</li>
     <li>جیاوازییەک کە پێش کردنەوەی پەڕەکە هەبووە، یان زیاتر لە خولەکێک بمێنێتەوە، وەک دەرفەت ناژمێردرێت و «بەردەوام جیاوازە»ی لەسەر دەنووسرێت. ئەگەر بەڕاستی قازانجی هەبوایە، بۆتەکان لە چەند چرکەیەکدا دایاندەخست.</li>
     <li>KuCoin و HTX تەنها بۆ پیشاندانن. یەکێتی ئەوروپا سزای خستوونەتە سەر، و <a href="https://bsc.news/news/binance-bybit-block-kucoin-kcs-transfers">Binance و Bybit گواستنەوە لەگەڵ KuCoin</a> و <a href="https://theblock.co/news/regulation/2026-08-14-binance-block-transactions-htx-10-other-exchanges-eu-russia-sanctions-411858">Binance گواستنەوە لەگەڵ HTX</a> ڕادەگرن.</li>
     <li>Kraken، Coinbase، Crypto.com، Bitstamp و MetaMask تەنها بۆ کۆینە گەورەکان دەخوێنرێنەوە، چونکە کرێیان بەرزە.</li>
+    <li>کرێی 0%ی جووتەکانی USDC لە MEXC لە 24ی 12ی 2026 پشکنراوە. MEXC دەتوانێت بیگۆڕێت، و بەپێی وڵات جیاواز بێت.</li>
     <li>نرخەکان بۆ ئەو بڕە پارەیەن کە نووسیوتە. نرخی MetaMask کرێی 0.875%ی خۆی تێدایە، و BTC لەوێ WBTCـیە.</li>
-    <li>کرێی گەڕاندنەوەی USDT بۆ بازاڕی یەکەم نەژمێردراوە.</li>
+    <li>کرێی گەڕاندنەوەی USDT نەژمێردراوە. لە تۆڕی BEP20 نزیکەی 0.01 USDTـە لە Bitget و MEXC، بەڵام لە TRC20 نزیکەی 1.2 بۆ 1.5 USDTـە.</li>
   </ul>
 </div></section>
 </main>
@@ -184,27 +189,29 @@ const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElemen
 // 50 coins that trade against USDT on OKX, Binance, Bitget, Gate and MEXC (checked 24 Dec 2026), biggest first
 const NAME={BTC:'بیتکۆین',ETH:'ئیسیریۆم',SOL:'سۆلانا',XRP:'XRP',BNB:'BNB',DOGE:'Dogecoin',ADA:'Cardano',TRX:'TRON',LINK:'Chainlink',LTC:'Litecoin',AVAX:'Avalanche',BCH:'Bitcoin Cash',ZEC:'Zcash',HYPE:'Hyperliquid',SUI:'Sui',DOT:'Polkadot',UNI:'Uniswap',AAVE:'Aave',NEAR:'NEAR',PEPE:'Pepe',SHIB:'Shiba Inu',XLM:'Stellar',HBAR:'Hedera',ARB:'Arbitrum',OP:'Optimism',APT:'Aptos',FIL:'Filecoin',ICP:'Internet Computer',ETC:'Ethereum Classic',INJ:'Injective',WLD:'Worldcoin',ENA:'Ethena',ONDO:'Ondo',TAO:'Bittensor',STRK:'Starknet',WLFI:'World Liberty',ALGO:'Algorand',LDO:'Lido',ASTER:'Aster',ETHFI:'ether.fi',ORDI:'ORDI',MORPHO:'Morpho',XPL:'Plasma',WIF:'dogwifhat',BONK:'Bonk',PENGU:'Pudgy Penguins',PUMP:'Pump.fun',TRUMP:'Official Trump',RENDER:'Render',TIA:'Celestia'};
 const ALL=Object.keys(NAME),MAJ=['BTC','ETH','SOL'];
-const V={okx:{n:'OKX',c:'#101010'},binance:{n:'Binance',c:'#f0b90b'},coinbase:{n:'Coinbase',c:'#0052ff'},kraken:{n:'Kraken',c:'#7132f5'},bybit:{n:'Bybit',c:'#e08a00'},bitget:{n:'Bitget',c:'#00c2d6'},gate:{n:'Gate',c:'#2354e6'},kucoin:{n:'KuCoin',c:'#01bc8d'},mexc:{n:'MEXC',c:'#1972e2'},htx:{n:'HTX',c:'#0a4fb3'},cryptocom:{n:'Crypto.com',c:'#0b2b62'},bitstamp:{n:'Bitstamp',c:'#14a04a'},bitfinex:{n:'Bitfinex',c:'#7fae22'},metamask:{n:'MetaMask',c:'#f6851b'}},VK=Object.keys(V);
+const V={okx:{n:'OKX',c:'#101010'},binance:{n:'Binance',c:'#f0b90b'},coinbase:{n:'Coinbase',c:'#0052ff'},kraken:{n:'Kraken',c:'#7132f5'},bybit:{n:'Bybit',c:'#e08a00'},bitget:{n:'Bitget',c:'#00c2d6'},gate:{n:'Gate',c:'#2354e6'},kucoin:{n:'KuCoin',c:'#01bc8d'},mexc:{n:'MEXC',c:'#1972e2'},mexcu:{n:'MEXC USDC',c:'#35b6d6'},htx:{n:'HTX',c:'#0a4fb3'},cryptocom:{n:'Crypto.com',c:'#0b2b62'},bitstamp:{n:'Bitstamp',c:'#14a04a'},bitfinex:{n:'Bitfinex',c:'#7fae22'},metamask:{n:'MetaMask',c:'#f6851b'}},VK=Object.keys(V),home=v=>v==='mexcu'?'mexc':v;   // mexcu: MEXC's coin/USDC pairs. MEXC charges nothing on them or on USDC/USDT (exchangeInfo, 24 Dec 2026)
 // which coins are read from which venue. The four expensive venues and the two that others refuse transfers with stay on the big coins
-const BIG=[...MAJ,'XRP'],LIST=Object.fromEntries(Object.entries({okx:ALL,binance:ALL,bitget:ALL,gate:ALL,mexc:ALL,bybit:ALL.filter(c=>c!=='ZEC'&&c!=='TAO'),bitfinex:'BTC ETH SOL XRP DOGE ADA TRX LINK LTC AVAX ZEC HYPE SUI DOT UNI AAVE NEAR PEPE SHIB XLM ARB FIL ETC ENA XPL'.split(' '),
+const BIG=[...MAJ,'XRP'],LIST=Object.fromEntries(Object.entries({okx:ALL,binance:ALL,bitget:ALL,gate:ALL,mexc:ALL,mexcu:ALL,bybit:ALL.filter(c=>c!=='ZEC'&&c!=='TAO'),bitfinex:'BTC ETH SOL XRP DOGE ADA TRX LINK LTC AVAX ZEC HYPE SUI DOT UNI AAVE NEAR PEPE SHIB XLM ARB FIL ETC ENA XPL'.split(' '),
   coinbase:BIG,kraken:BIG,cryptocom:BIG,bitstamp:['BTC','ETH','XRP'],kucoin:MAJ,htx:MAJ,metamask:MAJ}).map(([v,l])=>[v,new Set(l)]));
 const has=(v,c)=>LIST[v].has(c);
 // taker fee %, entry tier, Dec 2026
-const TAKER={okx:.1,binance:.1,coinbase:.5,kraken:.8,bybit:.1,bitget:.1,gate:.1,kucoin:.1,mexc:.05,htx:.2,cryptocom:.5,bitstamp:.4,bitfinex:0,metamask:.875};
+const TAKER={okx:.1,binance:.1,coinbase:.5,kraken:.8,bybit:.1,bitget:.1,gate:.1,kucoin:.1,mexc:.05,mexcu:0,htx:.2,cryptocom:.5,bitstamp:.4,bitfinex:0,metamask:.875};
+// the same fee when it is paid in the exchange's own coin: BNB, MNT, BGB, MX, GT
+const CHEAP={binance:.075,bybit:.075,bitget:.08,mexc:.04,gate:.09};
 // withdrawal fee in coin. WD: Bitget's public list, 24 Dec, used as the estimate wherever a venue's own number is not known. WDV: known numbers
 const WD={BTC:.00002,ETH:.00013,SOL:.001,XRP:.2,BNB:.00005,DOGE:4,ADA:.8,TRX:1.5,LINK:.125,LTC:.001,AVAX:.008,BCH:.0003,ZEC:.0005,HYPE:.0145,SUI:.34,DOT:.05,UNI:.224,AAVE:.0105,NEAR:.008,PEPE:254000,SHIB:305000,XLM:.02,HBAR:.8,ARB:1.36,OP:.1,APT:.008,FIL:.0008,ICP:.00024,ETC:.008,INJ:.01,WLD:.38,ENA:7.63,ONDO:5.97,TAO:.0008,STRK:15.6,WLFI:144,ALGO:.008,LDO:4.5,ASTER:.365,ETHFI:2.23,ORDI:4.37,MORPHO:.663,XPL:.03,WIF:8.43,BONK:499000,PENGU:290,PUMP:328,TRUMP:1.29,RENDER:.93,TIA:.1};
-const WDV={okx:{BTC:.000015,ETH:.0001,SOL:.00024},binance:{ETH:.00015},coinbase:{ETH:.0001},kraken:{BTC:.000015,ETH:.00014,SOL:.005},bybit:{BTC:.000057,ETH:.0003},gate:{BTC:.00003,ETH:.00048,SOL:.00307},kucoin:{BTC:.00008,ETH:.001,SOL:.008},mexc:{BTC:.0001,SOL:.000037},htx:{BTC:.00005,ETH:.0002},cryptocom:{BTC:.0002,ETH:.005,SOL:.01},bitstamp:{BTC:.0001,ETH:.001},
+const WDV={okx:{BTC:.000015,ETH:.0001,SOL:.00024},binance:{BTC:.00002,ETH:.00015,SOL:.001,XRP:.2,BNB:.00001,DOGE:4,ADA:1.5,TRX:2,LINK:.04,LTC:.0001,AVAX:.004,BCH:.0002,ZEC:.0005,HYPE:.0001,SUI:.06,DOT:.05,UNI:.07,AAVE:.0033,NEAR:.02,PEPE:78638,SHIB:96262,XLM:.004,HBAR:.06,ARB:1.71,OP:.36,APT:.05,ICP:.0003,ETC:.004,INJ:.001,WLD:.088,ENA:2.42,ONDO:1.89,TAO:.0004,STRK:.1,WLFI:46,ALGO:.008,LDO:1.43,ASTER:.034,ETHFI:.86,ORDI:1.2,MORPHO:2,XPL:.0001,WIF:2.62,BONK:152630,PENGU:90,PUMP:106,TRUMP:.39,RENDER:.29,TIA:.1},coinbase:{ETH:.0001},kraken:{BTC:.000015,ETH:.00014,SOL:.005},bybit:{BTC:.000057,ETH:.0003},gate:{BTC:.00003,ETH:.00048,SOL:.00307},kucoin:{BTC:.00008,ETH:.001,SOL:.008},mexc:{BTC:.00002,ETH:.00004,SOL:.000037,XRP:.02,AAVE:.01,ARB:.8,STRK:1,WLFI:15,ETHFI:1,ORDI:.3,MORPHO:.3,RENDER:1.45},htx:{BTC:.00005,ETH:.0002},cryptocom:{BTC:.0002,ETH:.005,SOL:.01},bitstamp:{BTC:.0001,ETH:.001},
   bitfinex:{BTC:.00006,ETH:.001,SOL:.005,XRP:.1,DOGE:0,ADA:.3,TRX:1,LINK:.235,LTC:.001,AVAX:0,ZEC:.003,HYPE:0,SUI:0,DOT:0,UNI:.558,AAVE:.0188,NEAR:0,PEPE:628000,SHIB:363000,XLM:0,ARB:0,FIL:0,ETC:.01,ENA:20.7,XPL:0},metamask:{BTC:0,ETH:.00002,SOL:.00001}};
 // EU sanctions (HTX 23 Aug 2026, KuCoin 18 Dec 2026): Binance and Bybit refuse transfers with them, OKX freezes some. Their prices are shown but never counted as a route
 const CUT={kucoin:1,htx:1};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('arb-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('arb-'+k,JSON.stringify(v))}catch{}}};
 // earlier version kept [taker,BTC,ETH,SOL] per venue: carry over only what the visitor had changed
 const PREV={okx:[.1,.000015,.0001,.00024],binance:[.1,.00002,.00015,.001],coinbase:[.5,.00002,.0001,.001],kraken:[.8,.000015,.00014,.005],bybit:[.1,.000057,.0003,.001],bitget:[.1,.00002,.000127,.001],gate:[.1,.00003,.00048,.00307],kucoin:[.1,.00008,.001,.008],mexc:[.05,.0001,.00013,.000037],htx:[.2,.00005,.0002,.001],cryptocom:[.5,.0002,.005,.01],bitstamp:[.4,.0001,.001,.01],bitfinex:[0,.00006,.001,.005],metamask:[.875,0,.00002,.00001]};
-const S=Object.assign({amt:1000,mode:'move',on:[...VK],snd:false,n:50,tk:{},wd:{}},store.get('s3',null)??(o=>{if(!o)return{};const tk={},wd={};for(const v in PREV)(o.fees?.[v]||[]).forEach((x,i)=>{if(x!==PREV[v][i])i?wd[v+' '+MAJ[i-1]]=x:tk[v]=x});return{amt:o.amt||1000,mode:o.mode||'move',on:o.on||[...VK],snd:!!o.snd,tk,wd}})(store.get('s2',null)));
-S.on=VK.filter(v=>S.on.includes(v));if(![10,25,50].includes(S.n))S.n=50;
+const S=Object.assign({amt:1000,mode:'move',on:VK.filter(v=>v!=='mexcu'),snd:false,n:50,cut:false,tk:{},wd:{}},store.get('s3',null)??(o=>{if(!o)return{};const tk={},wd={};for(const v in PREV)(o.fees?.[v]||[]).forEach((x,i)=>{if(x!==PREV[v][i])i?wd[v+' '+MAJ[i-1]]=x:tk[v]=x});return{amt:o.amt||1000,mode:o.mode||'move',on:o.on||VK.filter(v=>v!=='mexcu'),snd:!!o.snd,tk,wd}})(store.get('s2',null)));
+const MAIN=VK.filter(v=>home(v)===v),on=v=>S.on.includes(home(v));S.on=MAIN.filter(v=>S.on.includes(v));if(!S.on.length)S.on=[...MAIN];if(![10,25,50].includes(S.n))S.n=50;
 const save=()=>store.set('s3',S);
 let CK=ALL.slice(0,S.n);
-const taker=v=>S.tk[v]??TAKER[v],wfee=(v,c)=>S.wd[v+' '+c]??WDV[v]?.[c]??WD[c];
+const taker=v=>S.tk[v]??(S.cut&&CHEAP[v]||TAKER[v]),LIVE={},wfee=(v,c)=>S.wd[home(v)+' '+c]??LIVE[home(v)+' '+c]??WDV[home(v)]?.[c]??WD[c];
 const nf=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),sg=(v,d=2)=>(v>=0?'+':'−')+nf(Math.abs(v),d);
 const DP={},dp=(c,p)=>DP[c]??=p>=100?2:Math.min(10,4-Math.floor(Math.log10(p)));
 const digits=v=>+v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,'');
@@ -219,40 +226,47 @@ class Book{
   touch(via){this.t=Date.now();this.via=via;this.dirty=true}
   trim(n){for(const s of[0,1])if(this.m[s].size>n)this.m[s]=new Map([...this.m[s]].sort((x,y)=>s?x[0]-y[0]:y[0]-x[0]).slice(0,n))}
   // while updates arrive one level at a time the two sides can overlap for a moment: keep the last clean view
-  sides(){if(this.dirty){const b=[...this.m[0]].sort((x,y)=>y[0]-x[0]),a=[...this.m[1]].sort((x,y)=>x[0]-y[0]);if(this.via!=='dex'&&b.length&&a.length&&b[0][0]>=a[0][0])this.x||=Date.now();else{this.x=0;this.b=b;this.a=a}this.dirty=false}return this}
+  sides(){const k=this.fx?.();if(k&&(k[0]!==this.k?.[0]||k[1]!==this.k?.[1])){this.k=k;this.dirty=true}
+    if(this.dirty){const b=[...this.m[0]].sort((x,y)=>y[0]-x[0]),a=[...this.m[1]].sort((x,y)=>x[0]-y[0]);if(this.via!=='dex'&&b.length&&a.length&&b[0][0]>=a[0][0])this.x||=Date.now();else{this.x=0;this.b=k?b.map(l=>[l[0]*k[0],l[1]]):b;this.a=k?a.map(l=>[l[0]*k[1],l[1]]):a}this.dirty=false}return this}
   get age(){const n=Date.now();return this.via==='ws'?n-Math.max(this.t,this.t&&this.src?.seen||0):n-this.t}
-  get ok(){if(!this.t)return false;this.sides();return this.b.length>0&&this.a.length>0&&this.age<(this.via==='dex'?6e4:6e3)&&!(this.x&&Date.now()-this.x>2e3)}
+  get ok(){if(!this.t||this.fx&&!this.fx())return false;this.sides();return this.b.length>0&&this.a.length>0&&this.age<(this.via==='dex'?6e4:6e3)&&!(this.x&&Date.now()-this.x>2e3)}
 }
 const bk=Object.fromEntries(VK.map(v=>[v,Object.fromEntries([...LIST[v]].map(c=>[c,new Book]))]));
+// what USDC costs and brings in USDT for this amount: [selling, buying]
+const UB=new Book;let uk=null,ut=0;const usdc=()=>{const n=Date.now();if(n-ut<200)return uk;ut=n;if(!UB.ok)return uk=null;const q=buyFill(UB.a,S.amt),u=sellFill(UB.b,S.amt);return uk=q&&u?[u/S.amt,S.amt/q]:null};
+for(const c of ALL)bk.mexcu[c].fx=usdc;
 const buyFill=(a,usdt)=>{let left=usdt,q=0;for(const[p,s]of a){const c=p*s;if(c>=left)return q+left/p;q+=s;left-=c}return null};
 const sellFill=(b,qty)=>{let left=qty,u=0;for(const[p,s]of b){if(s>=left)return u+left*p;u+=s*p;left-=s}return null};
 
 /* ---------- wallets: a coin whose deposits or withdrawals are closed shows gaps nobody can use ---------- */
 // Bitfinex publishes this too, but not to web pages: read by hand on 24 Dec 2026
 const shut={'bitfinex DOGE':true,'bitfinex ZEC':true};                                                               // 'gate GALA' -> true
-const closed=(v,c)=>shut[v+' '+c]||(shut['gate '+c]&&shut['bitget '+c]);
+const closed=(v,c)=>shut[home(v)+' '+c]||(shut['gate '+c]&&shut['bitget '+c]);
 
 /* ---------- what this amount really costs and brings on each venue ---------- */
 const PX={};
-const price=c=>{const o={};for(const v of VK){if(!has(v,c)||!S.on.includes(v))continue;const B=bk[v][c];if(!B.ok)continue;const f=v==='metamask'?1-taker(v)/100:1,q=buyFill(B.a,S.amt),u=q&&sellFill(B.b,q),thin=!q||u==null;
-  o[v]={a:(q?S.amt/q:B.a[0][0])/f,b:(thin?B.b[0][0]:u/q)*f,thin,use:!CUT[v]&&!thin&&!late(v,c)&&!closed(v,c)&&!(B.via==='dex'&&B.age>15e3)&&!(v==='metamask'&&c==='BTC'&&S.mode==='move')}}PX[c]=o};
+const price=c=>{const o={};for(const v of VK){if(!has(v,c)||!on(v))continue;const B=bk[v][c];if(!B.ok)continue;const f=v==='metamask'?1-taker(v)/100:1,q=buyFill(B.a,S.amt),u=q&&sellFill(B.b,q),thin=!q||u==null;
+  o[v]={a:(q?S.amt/q:B.a[0][0])/f,b:(thin?B.b[0][0]:u/q)*f,thin,use:!CUT[v]&&!thin&&!late(v,c)&&!closed(v,c)&&!(B.via==='dex'&&B.age>15e3)&&!(v==='metamask'&&c==='BTC')}}PX[c]=o};
 
 /* ---------- one route, with every cost ---------- */
 const route=(c,x,y)=>{
-  const P=PX[c];if(x===y||!P[x]?.use||!P[y]?.use)return null;const X=bk[x][c],Y=bk[y][c],move=S.mode==='move';
-  const fx=taker(x)/100,fy=taker(y)/100,w=move?wfee(x,c):0,q0=buyFill(X.a,S.amt);if(!q0)return null;
+  const P=PX[c];if(x===y||!P[x]?.use||!P[y]?.use)return null;const X=bk[x][c],Y=bk[y][c];
+  const fx=taker(x)/100,fy=taker(y)/100,w=home(x)===home(y)?0:wfee(x,c),q0=buyFill(X.a,S.amt);if(!q0)return null;
+  // money on both sides saves the waiting, not the fee: the coins still have to be carried back, so the transfer is paid in either mode
   const q1=q0*(1-fx)-w;if(q1<=0)return null;const u=sellFill(Y.b,q1);if(u==null)return null;
   // MetaMask shows its fee inside the price, so it is part of the price here too
   const dx=x==='metamask',dy=y==='metamask',ps=u/q1*(dy?1-fy:1),qb=dx?q0*(1-fx):q0,gas=X.gas[0]+Y.gas[1],
-    r={c,x,y,k:c+x+y,age:Math.max(X.via==='dex'?X.age/4:X.age,Y.via==='dex'?Y.age/4:Y.age),sp:P[y].b/P[x].a,gap:qb*ps-S.amt,fb:dx?0:q0*fx*ps,mv:w*ps,fs:dy?0:u*fy,gas};
+    r={c,x,y,k:c+x+y,h:c+home(x)+home(y),age:Math.max(X.via==='dex'?X.age/4:X.age,Y.via==='dex'?Y.age/4:Y.age),sp:P[y].b/P[x].a,gap:qb*ps-S.amt,fb:dx?0:q0*fx*ps,mv:w*ps,fs:dy?0:u*fy,gas};
   r.net=qb*ps-S.amt-r.fb-r.mv-r.fs-gas;r.pc=r.net/S.amt*100;r.need=(r.fb+r.mv+r.fs+r.gas)/S.amt*100;return r};
 // a gap that lasts for most of a minute is not an opportunity: it usually means transfers are blocked. More than 2% is a different coin or a closed wallet
 const odd=new Map,late=(v,c)=>odd.has(v+c)&&Date.now()-odd.get(v+c)>45e3;
-const watch=c=>{const vs=VK.filter(v=>v!=='metamask'&&has(v,c)&&S.on.includes(v)&&bk[v][c].ok),m=vs.filter(v=>!CUT[v]).map(v=>(bk[v][c].a[0][0]+bk[v][c].b[0][0])/2).sort((a,b)=>a-b),mid=m[m.length>>1],lim=MAJ.includes(c)?.0012:.0025;
+const watch=c=>{const vs=VK.filter(v=>v!=='metamask'&&has(v,c)&&on(v)&&bk[v][c].ok),m=vs.filter(v=>!CUT[v]).map(v=>(bk[v][c].a[0][0]+bk[v][c].b[0][0])/2).sort((a,b)=>a-b),mid=m[m.length>>1],lim=MAJ.includes(c)?.0012:.0025;
   for(const v of VK){const k=v+c;if(m.length<4||!vs.includes(v)){odd.delete(k);continue}const d=Math.max(bk[v][c].b[0][0]/mid-1,1-bk[v][c].a[0][0]/mid);if(d>.02)odd.set(k,0);else if(d>lim){if(!odd.has(k))odd.set(k,Date.now())}else if(d<(odd.get(k)===0?.0004:lim*.7))odd.delete(k)}};
 // of two venues, the one that stands further from the others is the odd one
-const blame=(c,x,y)=>{const mid=v=>(bk[v][c].a[0][0]+bk[v][c].b[0][0])/2,m=Object.keys(PX[c]).filter(v=>v!=='metamask'&&!CUT[v]).map(mid).sort((a,b)=>a-b),q=m[m.length>>1];if(m.length>3)odd.set((Math.abs(mid(x)/q-1)>Math.abs(mid(y)/q-1)?x:y)+c,0)};
-const routes=c=>{const o=[],vs=Object.keys(PX[c]);for(const x of vs)for(const y of vs){const r=route(c,x,y);if(r)o.push(r)}return o};
+const blame=(c,x,y)=>{if(home(x)===home(y))return;const mid=v=>(bk[v][c].a[0][0]+bk[v][c].b[0][0])/2,m=Object.keys(PX[c]).filter(v=>v!=='metamask'&&!CUT[v]).map(mid).sort((a,b)=>a-b),q=m[m.length>>1];if(m.length>3)odd.set((Math.abs(mid(x)/q-1)>Math.abs(mid(y)/q-1)?x:y)+c,0)};
+const routes=c=>{const o=[],vs=Object.keys(PX[c]);for(const x of vs)for(const y of vs){const r=route(c,x,y);if(r)o.push(r)}
+  // MEXC has two markets for a coin: for each pair of exchanges keep the one that leaves more after the fee
+  const m={};for(const r of o){const k=home(r.x)+' '+home(r.y);if(!m[k]||r.net>m[k].net)m[k]=r}return Object.values(m)};
 
 /* ---------- live feeds ---------- */
 const inflate=async d=>new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
@@ -282,6 +296,8 @@ const FEED={
     on(j,B){const d=j.d;if(!d?.s)return;const b=B[d.s.split('-')[0]];if(!b)return;if(j.t==='delta'){for(const x of d.b||[])b.up(0,x[0],x[1]);for(const x of d.a||[])b.up(1,x[0],x[1]);b.touch('ws')}else b.snap(d.b,d.a,'ws')}},
   mexc:{max:25,u:()=>'wss://wbs-api.mexc.com/ws',hi:cs=>[{method:'SUBSCRIPTION',params:cs.map(c=>`spot@public.limit.depth.v3.api.pb@${c}USDT@${deep(c)?20:10}`)}],ping:'{"method":"PING"}',on(){},
     raw(u,B){const m=pb(u),s=m.find(x=>x[0]===3),d=m.find(x=>x[0]===303);if(!s||!d)return;const l=pb(d[1]);B[TD.decode(s[1]).slice(0,-4)]?.snap(pbLevels(l,2),pbLevels(l,1),'ws')}},
+  mexcu:{max:25,u:()=>'wss://wbs-api.mexc.com/ws',hi:cs=>[{method:'SUBSCRIPTION',params:['spot@public.limit.depth.v3.api.pb@USDCUSDT@20',...cs.map(c=>`spot@public.limit.depth.v3.api.pb@${c}USDC@20`)]}],ping:'{"method":"PING"}',on(){},
+    raw(u,B,me){const m=pb(u),s=m.find(x=>x[0]===3),d=m.find(x=>x[0]===303);if(!s||!d)return;const l=pb(d[1]),n=TD.decode(s[1]),b=n==='USDCUSDT'?UB:B[n.slice(0,-4)];if(b===UB)UB.src=me;b?.snap(pbLevels(l,2),pbLevels(l,1),'ws')}},
   htx:{u:()=>'wss://api.huobi.pro/ws',hi:cs=>cs.map(c=>({sub:`market.${low(c)}usdt.mbp.refresh.20`,id:c})),
     on(j,B,send){if(j.ping)return send({pong:j.ping});if(j.tick)B[j.ch.split('.')[1].slice(0,-4).toUpperCase()]?.snap(j.tick.bids,j.tick.asks,'ws')}},
   cryptocom:{u:()=>'wss://stream.crypto.com/exchange/v1/market',hi:cs=>[{id:1,method:'subscribe',params:{channels:cs.map(c=>`book.${c}_USDT.50`)}}],
@@ -298,11 +314,11 @@ const start=v=>{const f=FEED[v];if(!f||conn[v])return;conn[v]=some(CK.filter(c=>
     for(const c of cs)bk[v][c].src=me;const k=f.ping&&setInterval(()=>send(f.ping),15e3);
     const take=t=>{if(t==='pong'||me.off)return;let j;try{j=JSON.parse(t)}catch{return}if(f.on(j,bk[v],send,me)===false)ws.close(1000,'x');else soon()};
     ws.onopen=()=>f.hi(cs).forEach((h,i)=>setTimeout(send,i*40,h));
-    ws.onmessage=e=>{if(me.off)return;me.wait=1e3;me.seen=Date.now();const d=e.data;if(typeof d==='string'){bytes+=d.length;return take(d)}const u=new Uint8Array(d);bytes+=u.length;if(u[0]===31)q=q.then(()=>inflate(u)).then(take).catch(()=>{});else if(u[0]===123)take(TD.decode(u));else if(f.raw){f.raw(u,bk[v]);soon()}};
+    ws.onmessage=e=>{if(me.off)return;me.wait=1e3;me.seen=Date.now();const d=e.data;if(typeof d==='string'){bytes+=d.length;return take(d)}const u=new Uint8Array(d);bytes+=u.length;if(u[0]===31)q=q.then(()=>inflate(u)).then(take).catch(()=>{});else if(u[0]===123)take(TD.decode(u));else if(f.raw){f.raw(u,bk[v],me);soon()}};
     ws.onclose=()=>{clearInterval(k);if(me.off)return;for(const c of cs)if(bk[v][c].via==='ws')bk[v][c].clear();me.wait=Math.min(me.wait*2,3e4);setTimeout(open,me.wait)};ws.onerror=()=>ws.close(1000,'x')};open();return me})};
 const stop=v=>{for(const m of conn[v]||[]){m.off=true;try{m.ws?.close(1000,'x')}catch{}}delete conn[v];for(const c of LIST[v])bk[v][c].clear()};
 let shape='';
-const wire=()=>{const k=S.n+' '+big();if(shape&&shape!==k)for(const v in conn)stop(v);shape=k;for(const v of VK)S.on.includes(v)?start(v):stop(v)};
+const wire=()=>{const k=S.n+' '+big();if(shape&&shape!==k)for(const v in conn)stop(v);shape=k;for(const v of VK)on(v)?start(v):stop(v)};
 let away=0;document.addEventListener('visibilitychange',()=>{clearTimeout(away);if(document.hidden){if(!S.snd)away=setTimeout(()=>VK.forEach(stop),3e4)}else wire()});
 // a book whose sides stay overlapped, or a stream that went silent, is reconnected
 setInterval(()=>{for(const v in conn)for(const m of conn[v])if(m.ws?.readyState===1&&(m.cs.some(c=>{const b=bk[v][c];return b.x&&Date.now()-b.x>2500})||(m.seen&&Date.now()-m.seen>2e4)))m.ws.close(1000,'x')},2e3);
@@ -326,6 +342,11 @@ const rest=ms=>new Promise(r=>setTimeout(r,ms));
 // are deposits and withdrawals open? Gate and Bitget publish it, coin by coin
 const WALLET={gate:async c=>{const j=await get('https://api.gateio.ws/api/v4/spot/currencies/'+c),l=j.chains||[];return j.withdraw_disabled||j.deposit_disabled||(l.length>0&&l.every(x=>x.withdraw_disabled||x.deposit_disabled))},
   bitget:async c=>{const l=(await get('https://api.bitget.com/api/v2/spot/public/coins?coin='+c)).data[0].chains;return l.every(x=>x.withdrawable!=='true'||x.rechargeable!=='true')}};
+// Binance's own list: what it charges to send each coin and whether its wallets are open. The network that other exchanges also take is used, not BNB Chain copies
+const NET={BTC:'BTC',ETH:'ETH',MORPHO:'ETH',ETHFI:'ETH',WLFI:'ETH',WLD:'OPTIMISM'};
+const ownList=async()=>{const j=await get('https://www.binance.com/bapi/capital/v1/public/capital/getNetworkCoinAll');for(const x of j.data||[]){const c=x.coin;if(!NAME[c])continue;const all=x.networkList||[],l=NET[c]?all.filter(n=>n.network===NET[c]):all.filter(n=>n.network!=='BSC'&&n.network!=='LIGHTNING'),m=l.length?l:all,o=m.filter(n=>n.withdrawEnable&&n.depositEnable);
+  shut['binance '+c]=all.length>0&&!all.some(n=>n.withdrawEnable&&n.depositEnable);if(o.length)LIVE['binance '+c]=Math.min(...o.map(n=>+n.withdrawFee))}if(!$('fees').contains(document.activeElement))fees()};
+(async()=>{await rest(3e3);for(;;){if(!document.hidden)await ownList().catch(()=>{});await rest(18e5)}})();
 const asked={},ask=async c=>{asked[c]=Date.now();for(const v in WALLET)try{shut[v+' '+c]=await WALLET[v](c)}catch{}asked[c]=1};      // 1: answered, or could not be
 (async()=>{await rest(4e3);for(;;){for(const c of[...CK]){if(document.hidden)await rest(2e3);await ask(c);await rest(250)}await rest(3e5)}})();
 // MetaMask: a real quote for this amount, both ways
@@ -350,9 +371,9 @@ const kept={},keep=(k,rs,byNet)=>{const b=rs[0],o=kept[k],t=Date.now();if(!b){de
   if(now&&!!now.sure===!!b.sure&&near)return now;if(!now||now.k!==b.k||t-o.t>=1500)kept[k]={k:b.k,t};return b};
 // a profit counts only if it appeared while we were watching, has held for 3 s on fresh prices from both sides, and has not been there for
 // a minute: a gap that was already there when the page opened, or that nobody closes, is one that nobody can close
-const pos=new Map,met=new Map;
-const confirm=all=>{const n=Date.now();for(const r of all){const was=met.get(r.k);met.set(r.k,n);if(!(r.net>0&&r.age<3500))continue;let e=pos.get(r.k);if(!e)pos.set(r.k,e={t:n,s:n,last:n,old:!was||n-was>1e4});
-    if(n-e.last>1e3)e.s=n;e.last=n;if(!e.old&&n-e.t>6e4)e.old=true;if(e.old){r.old=true;blame(r.c,r.x,r.y);continue}
+const pos=new Map,met=new Map,least=()=>S.amt*1e-4;
+const confirm=all=>{const n=Date.now();for(const r of all){const was=met.get(r.h);met.set(r.h,n);let e=pos.get(r.h);if(!(r.net>(e&&n-e.last<1500?0:least())&&r.age<3500))continue;if(!e)pos.set(r.h,e={t:n,s:n,h:n,last:n,old:!was||n-was>1e4});
+    if(n-e.last>1e3)e.s=e.t=n;if(n-e.last>6e3)e.h=n;e.last=n;if(!e.old&&n-e.h>6e4)e.old=true;if(e.old){r.old=true;blame(r.c,r.x,r.y);continue}
     if(!asked[r.c])ask(r.c);r.t0=e.t;r.sure=n-e.s>=3000&&(asked[r.c]===1||n-asked[r.c]>6e3)}
   for(const[k,e]of pos)if(n-e.last>15e3)pos.delete(k)};
 
@@ -360,7 +381,7 @@ const confirm=all=>{const n=Date.now();for(const r of all){const was=met.get(r.k
 const rows={};let openCoin='',all=false,touched=0;
 for(const c of ALL){const b=el('button','row'),t=el('span','tk'),net=el('span','net n'),rt=el('span','rt1'),gap=el('span','gp n');t.append(el('b','',c));if(NAME[c]!==c)t.append(' ',el('small','',NAME[c]));b.append(t,net,rt,gap);b.setAttribute('aria-expanded','false');b.onclick=()=>toggle(c);rows[c]={b,net,rt,gap,r:null}}
 const drawRow=(c,r)=>{const o=rows[c];o.r=r;if(!r){const n=Object.keys(PX[c]||{}).length,cl=closed('gate',c)&&closed('bitget',c);put(o.net,'–');o.net.className='net n mute';put(o.rt,cl?'ناردنی ئەم کۆینە داخراوە':n<2?'نرخ دێت':'ڕێگا نییە');put(o.gap,'');return}
-  put(o.net,sg(r.net));o.net.className='net n '+(r.net>=0?'up':'down');o.b.classList.toggle('hot',!!r.sure);put(o.rt,'لە '+V[r.x].n+' بۆ '+V[r.y].n);put(o.gap,nf(Math.max(0,r.gap/S.amt*100),3)+'% / '+nf(r.need,2)+'%')};
+  put(o.net,sg(r.net));o.net.className='net n'+(r.sure?' up':' wait');o.b.classList.toggle('hot',!!r.sure);put(o.rt,'لە '+V[r.x].n+' بۆ '+V[r.y].n);put(o.gap,nf(Math.max(0,r.gap/S.amt*100),3)+'% / '+nf(r.need,2)+'%')};
 const order=()=>{if(openCoin||Date.now()-touched<2500)return;const l=[...CK].sort((a,b)=>{const x=rows[a].r,y=rows[b].r;return(y?1:0)-(x?1:0)||(x?(y.sure?1:0)-(x.sure?1:0)||y.net-x.net:0)});
   const show=all?l:l.slice(0,12),now=[...$('list').children].map(e=>e.dataset.c).join();if(now===show.join())return;$('list').replaceChildren(...show.map(c=>{rows[c].b.dataset.c=c;return rows[c].b}))};
 const toggle=c=>{const was=openCoin;if(!rows[c].b.isConnected)return;if(was){rows[was].b.setAttribute('aria-expanded','false');det.box.remove()}openCoin=was===c?'':c;if(openCoin){rows[c].b.setAttribute('aria-expanded','true');det.fresh(c);rows[c].b.after(det.box);render()}else{touched=0;order()}};
@@ -374,14 +395,14 @@ const det=(()=>{const box=el('div','coin'),l=el('div','lad'),hd=el('div','hd'),r
   rt.append(ext,wf,need,alt);box.append(l,rt);
   const fresh=c=>{for(const v of VK){const o=R[v];o.pa=o.pb=0;o.a.textContent=o.b.textContent='–';o.r.hidden=!has(v,c)}for(const k in L)L[k].x.textContent=''};
   return{box,R,lo,hi,kl,kh,alt,wf,need,L,fresh}})();
-const drawCoin=(c,rs,r)=>{const u=det,P=PX[c],live=Object.keys(P),pr=live.filter(v=>v!=='metamask').flatMap(v=>[P[v].a,P[v].b]),md=pr.slice().sort((a,b)=>a-b)[pr.length>>1]||1,D=dp(c,md),dev=pr.map(p=>Math.abs(p/md-1)).filter(x=>x<.02),sp=step('x'+c,Math.max(...dev,1e-5))*md*2,lo=md-sp/2,low=r&&(!r.sure||r.sp===Math.max(...rs.map(x=>x.sp)));
-  for(const v of VK){const o=u.R[v],q=P[v];o.r.hidden=!has(v,c)||!S.on.includes(v);if(o.r.hidden)continue;const b=bk[v][c];o.r.classList.toggle('off',!q||q.thin||(b.via==='dex'&&b.age>15e3));o.w.textContent=CUT[v]?'ناردن ڕاگیراوە':closed(v,c)?'ناردن داخراوە':v==='metamask'&&c==='BTC'?'WBTC':q&&late(v,c)?'بەردەوام جیاوازە':q?.thin?'قووڵایی کەمە':'';
+const drawCoin=(c,rs,r)=>{const u=det,P=PX[c],live=Object.keys(P),pr=live.filter(v=>v!=='metamask').flatMap(v=>[P[v].a,P[v].b]),md=pr.slice().sort((a,b)=>a-b)[pr.length>>1]||1,D=dp(c,md),dev=pr.map(p=>Math.abs(p/md-1)).filter(x=>x<.02),sp=step('x'+c,Math.max(...dev,1e-5))*md*2,lo=md-sp/2,ok=live.filter(v=>P[v].use),lowA=r&&P[r.x].a<=Math.min(...ok.map(v=>P[v].a))*1.0000001,lowB=r&&P[r.y].b>=Math.max(...ok.map(v=>P[v].b))*.9999999;
+  for(const v of VK){const o=u.R[v],q=P[v];o.r.hidden=!has(v,c)||!on(v);if(o.r.hidden)continue;const b=bk[v][c];o.r.classList.toggle('off',!q||q.thin||(b.via==='dex'&&b.age>15e3));o.w.textContent=CUT[v]?'ناردن ڕاگیراوە':closed(v,c)?'ناردن داخراوە':v==='metamask'&&c==='BTC'?'WBTC':q&&late(v,c)?'بەردەوام جیاوازە':q?.thin?'قووڵایی کەمە':'';
     for(const[e,on,k]of[[o.a,r?.x===v,'b'],[o.b,r?.y===v,'s']])e.className='p n'+(D>7?' sm':'')+(on?' best '+k:'')+(e.classList.contains('fu')?' fu':e.classList.contains('fd')?' fd':'');
     o.i.hidden=!q;if(!q){put(o.a,'–');put(o.b,'–');continue}
     put(o.a,nf(q.a,D),o.pa&&q.a-o.pa);put(o.b,nf(q.b,D),o.pb&&q.b-o.pb);o.pa=q.a;o.pb=q.b;
     const at=y=>Math.max(0,Math.min(98,(y-lo)/sp*96+1)),x0=at(Math.min(q.a,q.b));o.i.style.left=x0+'%';o.i.style.width=at(Math.max(q.a,q.b))-x0+'%'}
   const tag=(e,v,p)=>v?e.replaceChildren(el('span','',V[v].n),el('span','n',nf(p,D))):e.replaceChildren('–');
-  u.kl.textContent=low||!r?'لێرە بکڕە، هەرزانترینە':'لێرە بکڕە';u.kh.textContent=low||!r?'لێرە بیفرۆشە، گرانترینە':'لێرە بیفرۆشە';tag(u.lo,r?.x,r&&P[r.x].a);tag(u.hi,r?.y,r&&P[r.y].b);u.wf.classList.toggle('ghost',!r);
+  u.kl.textContent=lowA||!r?'لێرە بکڕە، هەرزانترینە':r.x==='mexcu'?'لێرە بکڕە، کرێکەی 0%ـە':'لێرە بکڕە';u.kh.textContent=lowB||!r?'لێرە بیفرۆشە، گرانترینە':r.y==='mexcu'?'لێرە بیفرۆشە، کرێکەی 0%ـە':'لێرە بیفرۆشە';tag(u.lo,r?.x,r&&P[r.x].a);tag(u.hi,r?.y,r&&P[r.y].b);u.wf.classList.toggle('ghost',!r);
   if(!r){u.need.textContent=live.some(v=>P[v].thin)?'بڕەکە لەوە زۆرترە کە لە بازاڕەکاندا دیارە، کەمتر بنووسە.':'لانیکەم دوو پلاتفۆرم پێویستن کە ناردنیان کراوە بێت.';u.alt.textContent='';return}
   const al=rs.filter(x=>x.sp>1).reduce((m,x)=>!m||x.net>m.net?x:m,null);
   if(al&&al.k!==r.k&&al.net>r.net+.05)u.alt.replaceChildren('باشترین دوای کرێ: '+V[al.x].n+' بۆ '+V[al.y].n+'، ',el('span','n',sg(al.net)));else u.alt.textContent='';
@@ -400,11 +421,13 @@ const verdict=r=>{const win=r?.sure,wait=r&&!win&&r.net>0;$('vd').classList.togg
   L[0].textContent=win?'قازانج دوای هەموو کرێکان:':wait?'چەند چرکەیەک چاوەڕێ بکە:':'نزیکترین کۆین لە قازانج:';
   L[1].textContent=(MAJ.includes(r.c)?NAME[r.c]:r.c)+'، لە '+V[r.x].n+' بۆ '+V[r.y].n;
   L[2].replaceChildren(el('span','n',nf(S.amt,0)),' USDT دوای کرێ دەبێتە ',el('span','n',nf(S.amt+r.net)));
-  b.firstChild.data=sg(r.net);b.lastChild.textContent='USDT ('+sg(r.pc,3)+'%)';b.className='n '+(win||wait?'':'down')};
-// every confirmed opportunity, on any coin, is written down with how long it lasted
-const note=l=>{const n=Date.now();for(const r of l){let o=log.find(x=>x.k===r.k&&n-x.end<4e3);if(!o){log.unshift(o={k:r.k,t:r.t0,r,max:r.net});log.length=Math.min(log.length,40);if(n-beeped>4e3){beeped=n;beep()}}o.end=n;if(r.net>o.max)o.max=r.net}};
+  b.firstChild.data=sg(r.net);b.lastChild.textContent='USDT ('+sg(r.pc,3)+'%)';b.className='n'+(win?'':' wait')};
+// every confirmed opportunity is written down once per coin: its best route, and how long it was in profit altogether
+const note=l=>{const n=Date.now();for(const r of l){let o=log.find(x=>x.c===r.c&&n-x.end<9e4);if(!o){log.unshift(o={c:r.c,t:r.t0,r,max:r.net,end:r.t0,ms:0});log.length=Math.min(log.length,40);if(n-beeped>4e3){beeped=n;beep()}}
+  o.ms+=n-o.end<4500?n-o.end:0;o.end=n;if(r.net>o.max){o.max=r.net;o.r=r}}};
+const span=ms=>{const s=Math.max(1,Math.round(ms/1e3));return s<60?s+' چرکە':Math.floor(s/60)+' خولەک'+(s%60?' و '+s%60+' چرکە':'')};
 const drawLog=()=>{const u=$('log');if(!log.length){u.replaceChildren(el('li','mute','هێشتا هیچ ڕێگایەک دوای کرێکان قازانجی نەکردووە.'));return}
-  u.replaceChildren(...log.map(o=>{const l=el('li'),a=el('span','',o.r.c+' لە '+V[o.r.x].n+' بۆ '+V[o.r.y].n+'، '),b=el('span','n up',sg(o.max));a.append(el('span','n',clock(o.t)),'، '+Math.max(1,Math.round((o.end-o.t)/1e3))+' چرکە');l.append(a,b);return l}))};
+  u.replaceChildren(...log.map(o=>{const l=el('li'),a=el('span','lg'),h=el('span','',o.c+' لە '+V[o.r.x].n+' بۆ '+V[o.r.y].n),d=el('small','mute');d.append(el('span','n',clock(o.t)),'، '+span(o.ms)+' لە قازانجدا بوو');a.append(h,d);l.append(a,el('span','n up',sg(o.max)));return l}))};
 const NS='http://www.w3.org/2000/svg',sv=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const i in a)e.setAttribute(i,a[i]);if(x!=null)e.textContent=x;return e};
 const plot=()=>{const g=$('plot'),W=g.clientWidth,H=g.clientHeight;g.replaceChildren();if(!W||hist.length<2)return;g.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const v=hist.map(p=>p[1]),mx=Math.max(...v),R=step('p',Math.max(...v.map(Math.abs),.05)),up=mx>0,hi=up?R:R*.12,lo=-R,t0=hist[0][0],t1=hist.at(-1)[0],tw=[3e5,9e5,36e5,108e5,432e5,1728e5].find(x=>x>=t1-t0)||t1-t0,te=t0+tw,X=t=>2+(t-t0)/tw*(W-12),Y=y=>14+(hi-y)/(hi-lo)*(H-44),z=Y(0);
@@ -417,16 +440,18 @@ const reset=()=>{hist=[];pos.clear();met.clear();for(const[k,t]of odd)if(t===0)o
 const seg=(id,o,cur,fn)=>$(id).replaceChildren(...o.map(([k,l])=>{const b=el('button','',l);b.setAttribute('aria-pressed',k===cur);b.onclick=()=>{fn(k);save();controls();render()};return b}));
 const controls=()=>{
   seg('mode',[['move','کڕین، ناردن، فرۆشتن'],['both','پارە لە هەردوو لا']],S.mode,k=>{S.mode=k;reset()});
+  seg('cut',[[false,'ئاسایی'],[true,'داشکێنراو']],S.cut,k=>{S.cut=k;reset();fees()});
   seg('snd',[[true,'بە دەنگ'],[false,'بێ دەنگ']],S.snd,k=>{S.snd=k;if(k)beep()});
   seg('num',[[10,'10'],[25,'25'],[50,'50']],S.n,k=>{if(openCoin)toggle(openCoin);S.n=k;CK=ALL.slice(0,k);reset();wire();touched=0});
-  const flip=on=>{S.on=on;reset();save();wire();controls();render()},ab=el('button','all','هەموو');ab.setAttribute('aria-pressed',S.on.length===VK.length);ab.onclick=()=>flip([...VK]);
-  $('ven').replaceChildren(ab,...VK.map(v=>{const b=el('button');b.dataset.v=v;b.append(dot(v),V[v].n);b.setAttribute('aria-pressed',S.on.includes(v));b.onclick=()=>flip(S.on.includes(v)?S.on.filter(x=>x!==v):VK.filter(x=>x===v||S.on.includes(x)));return b}));
-  $('vs').textContent='پلاتفۆرمەکان و دەنگ ('+S.on.length+' لە '+VK.length+' داگیرساون)';$('more').hidden=all||CK.length<=12;$('more').textContent='هەموو '+CK.length+' کۆینەکە پیشان بدە';
-  $('hint').textContent=S.mode==='move'?'کۆینەکە لە هەرزانترین شوێن دەکڕیت، دەینێریت بۆ گرانترین شوێن و دەیفرۆشیت. نرخەکە لە کاتی ناردندا دەگۆڕێت.':'پێشوەختە USDT لە یەکێکیان و کۆین لە ئەوی تریان دادەنێیت، و لە هەمان چرکەدا لێرە دەکڕیت و لەوێ دەفرۆشیت. دواتر باڵانسەکان ڕێک دەخەیتەوە.'};
+  const flip=l=>{S.on=l;reset();save();wire();controls();render()},ab=el('button','all','هەموو');ab.setAttribute('aria-pressed',S.on.length===MAIN.length);ab.onclick=()=>flip([...MAIN]);
+  $('ven').replaceChildren(ab,...MAIN.map(v=>{const b=el('button');b.dataset.v=v;b.append(dot(v),V[v].n);b.setAttribute('aria-pressed',S.on.includes(v));b.onclick=()=>flip(S.on.includes(v)?S.on.filter(x=>x!==v):MAIN.filter(x=>x===v||S.on.includes(x)));return b}));
+  $('vs').textContent='پلاتفۆرمەکان و دەنگ ('+S.on.length+' لە '+MAIN.length+' داگیرساون)';$('more').hidden=all||CK.length<=12;$('more').textContent='هەموو '+CK.length+' کۆینەکە پیشان بدە';
+  $('hint').textContent=S.mode==='move'?'کۆینەکە لە هەرزانترین شوێن دەکڕیت، دەینێریت بۆ گرانترین شوێن و دەیفرۆشیت. نرخەکە لە کاتی ناردندا دەگۆڕێت.':'پێشوەختە USDT لە یەکێکیان و کۆین لە ئەوی تریان دادەنێیت، و لە هەمان چرکەدا لێرە دەکڕیت و لەوێ دەفرۆشیت. کرێی گەڕاندنەوەی کۆینەکە دواتر، لە ئەنجامەکەدا هەیە.';
+  $('chint').textContent=S.cut?'تەنها ئەگەر BNB، MNT، BGB، GT یان MXـت هەیە و کرێی پێ دەدەیت.':'MEXC USDC واتە لە MEXC بە USDC مامەڵە دەکەیت: کرێکەی 0%ـە.'};
 $('more').onclick=()=>{all=true;touched=0;controls();order()};
 for(const e of['pointerdown','wheel'])$('list').addEventListener(e,()=>{touched=Date.now()},{passive:true});
 $('amt').value=nf(S.amt,0);$('amt').oninput=e=>{const v=digits(e.target.value);if(v>=10&&v<=1e6){S.amt=v;reset();save();wire();for(const c of MAJ)bk.metamask[c].t=0;render()}};$('amt').onblur=()=>{$('amt').value=nf(S.amt,0)};
-const fees=()=>{const c=$('wc').value||'BTC';$('fees').tBodies[0].replaceChildren(...VK.filter(v=>has(v,c)).map(v=>{const r=el('tr');r.append(el('td','',V[v].n),...[[taker(v),y=>{S.tk[v]=y},'کرێی مامەڵە'],[wfee(v,c),y=>{S.wd[v+' '+c]=y},'ناردنی '+c]].map(([x,set,l],i)=>{const t=el('td'),n=el('input');n.value=x;n.inputMode='decimal';n.setAttribute('aria-label',V[v].n+' '+l);if(v==='metamask'&&i&&c==='BTC')n.disabled=true;n.oninput=()=>{const y=digits(n.value);if(y>=0&&n.value.trim()){set(y);reset();save();render()}};t.append(n);return t}));return r}))};
+const fees=()=>{const c=$('wc').value||'BTC';$('fees').tBodies[0].replaceChildren(...VK.filter(v=>has(v,c)).map(v=>{const r=el('tr');r.append(el('td','',V[v].n),...[[taker(v),y=>{S.tk[v]=y},'کرێی مامەڵە'],[wfee(v,c),y=>{S.wd[v+' '+c]=y},'ناردنی '+c]].map(([x,set,l],i)=>{const t=el('td'),n=el('input');n.value=x;n.inputMode='decimal';n.setAttribute('aria-label',V[v].n+' '+l);if(i&&(v==='mexcu'||v==='metamask'&&c==='BTC'))n.disabled=true;n.oninput=()=>{const y=digits(n.value);if(y>=0&&n.value.trim()){set(y);reset();save();render()}};t.append(n);return t}));return r}))};
 $('wc').replaceChildren(...ALL.map(c=>{const o=el('option','',c);o.value=c;return o}));$('wc').onchange=fees;
 $('rf').onclick=()=>{S.tk={};S.wd={};save();fees();render()};
 const status=()=>{const up=S.on.filter(v=>CK.some(c=>bk[v][c]?.ok)),a=el('span');a.append(el('span','n',up.length+' / '+S.on.length),' پلاتفۆرم زیندوون');$('st').replaceChildren(a);
@@ -443,7 +468,7 @@ const render=()=>{due=0;const t=Date.now(),A=CK.map(c=>{watch(c);price(c);return
   if(t-lastPlot>1500){lastPlot=t;plot();drawLog()}if(t-lastSt>1e3){lastSt=t;status()}};
 function soon(){if(!due)due=setTimeout(render,350)}
 wire();controls();fees();status();drawLog();render();setInterval(soon,2e3);const ro=new ResizeObserver(plot);ro.observe($('plot'));
-self.arb={bk,route,routes,S,conn,PX,shut,rows,closed,late,get CK(){return CK}};
+self.arb={UB,LIVE,usdc,log,taker,wfee,home,VK,bk,route,routes,S,conn,PX,shut,rows,closed,late,get CK(){return CK}};
 </script>
 </body>
 </html>
