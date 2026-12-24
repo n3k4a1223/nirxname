@@ -199,7 +199,7 @@ const TAKER={okx:.1,binance:.1,coinbase:.5,kraken:.8,bybit:.1,bitget:.1,gate:.1,
 const CHEAP={binance:.075,bybit:.075,bitget:.08,mexc:.04,gate:.09};
 // withdrawal fee in coin. WD: Bitget's public list, 24 Dec, used as the estimate wherever a venue's own number is not known. WDV: known numbers
 const WD={BTC:.00002,ETH:.00013,SOL:.001,XRP:.2,BNB:.00005,DOGE:4,ADA:.8,TRX:1.5,LINK:.125,LTC:.001,AVAX:.008,BCH:.0003,ZEC:.0005,HYPE:.0145,SUI:.34,DOT:.05,UNI:.224,AAVE:.0105,NEAR:.008,PEPE:254000,SHIB:305000,XLM:.02,HBAR:.8,ARB:1.36,OP:.1,APT:.008,FIL:.0008,ICP:.00024,ETC:.008,INJ:.01,WLD:.38,ENA:7.63,ONDO:5.97,TAO:.0008,STRK:15.6,WLFI:144,ALGO:.008,LDO:4.5,ASTER:.365,ETHFI:2.23,ORDI:4.37,MORPHO:.663,XPL:.03,WIF:8.43,BONK:499000,PENGU:290,PUMP:328,TRUMP:1.29,RENDER:.93,TIA:.1};
-const WDV={okx:{BTC:.000015,ETH:.0001,SOL:.00024},binance:{ETH:.00015},coinbase:{ETH:.0001},kraken:{BTC:.000015,ETH:.00014,SOL:.005},bybit:{BTC:.000057,ETH:.0003},gate:{BTC:.00003,ETH:.00048,SOL:.00307},kucoin:{BTC:.00008,ETH:.001,SOL:.008},mexc:{BTC:.0001,SOL:.000037},htx:{BTC:.00005,ETH:.0002},cryptocom:{BTC:.0002,ETH:.005,SOL:.01},bitstamp:{BTC:.0001,ETH:.001},
+const WDV={okx:{BTC:.000015,ETH:.0001,SOL:.00024},binance:{BTC:.00002,ETH:.00015,SOL:.001,XRP:.2,BNB:.00001,DOGE:4,ADA:1.5,TRX:2,LINK:.04,LTC:.0001,AVAX:.004,BCH:.0002,ZEC:.0005,HYPE:.0001,SUI:.06,DOT:.05,UNI:.07,AAVE:.0033,NEAR:.02,PEPE:78638,SHIB:96262,XLM:.004,HBAR:.06,ARB:1.71,OP:.36,APT:.05,ICP:.0003,ETC:.004,INJ:.001,WLD:.088,ENA:2.42,ONDO:1.89,TAO:.0004,STRK:.1,WLFI:46,ALGO:.008,LDO:1.43,ASTER:.034,ETHFI:.86,ORDI:1.2,MORPHO:2,XPL:.0001,WIF:2.62,BONK:152630,PENGU:90,PUMP:106,TRUMP:.39,RENDER:.29,TIA:.1},coinbase:{ETH:.0001},kraken:{BTC:.000015,ETH:.00014,SOL:.005},bybit:{BTC:.000057,ETH:.0003},gate:{BTC:.00003,ETH:.00048,SOL:.00307},kucoin:{BTC:.00008,ETH:.001,SOL:.008},mexc:{BTC:.00002,ETH:.00004,SOL:.000037,XRP:.02,AAVE:.01,ARB:.8,STRK:1,WLFI:15,ETHFI:1,ORDI:.3,MORPHO:.3,RENDER:1.45},htx:{BTC:.00005,ETH:.0002},cryptocom:{BTC:.0002,ETH:.005,SOL:.01},bitstamp:{BTC:.0001,ETH:.001},
   bitfinex:{BTC:.00006,ETH:.001,SOL:.005,XRP:.1,DOGE:0,ADA:.3,TRX:1,LINK:.235,LTC:.001,AVAX:0,ZEC:.003,HYPE:0,SUI:0,DOT:0,UNI:.558,AAVE:.0188,NEAR:0,PEPE:628000,SHIB:363000,XLM:0,ARB:0,FIL:0,ETC:.01,ENA:20.7,XPL:0},metamask:{BTC:0,ETH:.00002,SOL:.00001}};
 // EU sanctions (HTX 23 Aug 2026, KuCoin 18 Dec 2026): Binance and Bybit refuse transfers with them, OKX freezes some. Their prices are shown but never counted as a route
 const CUT={kucoin:1,htx:1};
@@ -210,7 +210,7 @@ const S=Object.assign({amt:1000,mode:'move',on:VK.filter(v=>v!=='mexcu'),snd:fal
 const MAIN=VK.filter(v=>home(v)===v),on=v=>S.on.includes(home(v));S.on=MAIN.filter(v=>S.on.includes(v));if(!S.on.length)S.on=[...MAIN];if(![10,25,50].includes(S.n))S.n=50;
 const save=()=>store.set('s3',S);
 let CK=ALL.slice(0,S.n);
-const taker=v=>S.tk[v]??(S.cut&&CHEAP[v]||TAKER[v]),wfee=(v,c)=>S.wd[home(v)+' '+c]??WDV[home(v)]?.[c]??WD[c];
+const taker=v=>S.tk[v]??(S.cut&&CHEAP[v]||TAKER[v]),LIVE={},wfee=(v,c)=>S.wd[home(v)+' '+c]??LIVE[home(v)+' '+c]??WDV[home(v)]?.[c]??WD[c];
 const nf=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),sg=(v,d=2)=>(v>=0?'+':'−')+nf(Math.abs(v),d);
 const DP={},dp=(c,p)=>DP[c]??=p>=100?2:Math.min(10,4-Math.floor(Math.log10(p)));
 const digits=v=>+v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,'');
@@ -341,6 +341,11 @@ const rest=ms=>new Promise(r=>setTimeout(r,ms));
 // are deposits and withdrawals open? Gate and Bitget publish it, coin by coin
 const WALLET={gate:async c=>{const j=await get('https://api.gateio.ws/api/v4/spot/currencies/'+c),l=j.chains||[];return j.withdraw_disabled||j.deposit_disabled||(l.length>0&&l.every(x=>x.withdraw_disabled||x.deposit_disabled))},
   bitget:async c=>{const l=(await get('https://api.bitget.com/api/v2/spot/public/coins?coin='+c)).data[0].chains;return l.every(x=>x.withdrawable!=='true'||x.rechargeable!=='true')}};
+// Binance's own list: what it charges to send each coin and whether its wallets are open. The network that other exchanges also take is used, not BNB Chain copies
+const NET={BTC:'BTC',ETH:'ETH',MORPHO:'ETH',ETHFI:'ETH',WLFI:'ETH',WLD:'OPTIMISM'};
+const ownList=async()=>{const j=await get('https://www.binance.com/bapi/capital/v1/public/capital/getNetworkCoinAll');for(const x of j.data||[]){const c=x.coin;if(!NAME[c])continue;const all=x.networkList||[],l=NET[c]?all.filter(n=>n.network===NET[c]):all.filter(n=>n.network!=='BSC'&&n.network!=='LIGHTNING'),m=l.length?l:all,o=m.filter(n=>n.withdrawEnable&&n.depositEnable);
+  shut['binance '+c]=all.length>0&&!all.some(n=>n.withdrawEnable&&n.depositEnable);if(o.length)LIVE['binance '+c]=Math.min(...o.map(n=>+n.withdrawFee))}fees()};
+(async()=>{await rest(3e3);for(;;){if(!document.hidden)await ownList().catch(()=>{});await rest(18e5)}})();
 const asked={},ask=async c=>{asked[c]=Date.now();for(const v in WALLET)try{shut[v+' '+c]=await WALLET[v](c)}catch{}asked[c]=1};      // 1: answered, or could not be
 (async()=>{await rest(4e3);for(;;){for(const c of[...CK]){if(document.hidden)await rest(2e3);await ask(c);await rest(250)}await rest(3e5)}})();
 // MetaMask: a real quote for this amount, both ways
@@ -462,11 +467,10 @@ const render=()=>{due=0;const t=Date.now(),A=CK.map(c=>{watch(c);price(c);return
   if(t-lastPlot>1500){lastPlot=t;plot();drawLog()}if(t-lastSt>1e3){lastSt=t;status()}};
 function soon(){if(!due)due=setTimeout(render,350)}
 wire();controls();fees();status();drawLog();render();setInterval(soon,2e3);const ro=new ResizeObserver(plot);ro.observe($('plot'));
-self.arb={UB,usdc,log,taker,wfee,home,VK,bk,route,routes,S,conn,PX,shut,rows,closed,late,get CK(){return CK}};
+self.arb={UB,LIVE,usdc,log,taker,wfee,home,VK,bk,route,routes,S,conn,PX,shut,rows,closed,late,get CK(){return CK}};
 </script>
 <script type="module">
 const out=document.createElement('pre');out.id='out';out.style='white-space:pre-wrap;direction:ltr;text-align:left;font:12px monospace;padding:10px';document.body.prepend(out);const T={};const say=(k,x)=>{T[k]=x;out.textContent=Object.entries(T).map(e=>e[0]+': '+e[1]).join('\n')};
-(async()=>{for(const[k,u]of[['binbapi','https://www.binance.com/bapi/capital/v1/public/capital/getNetworkCoinAll'],['mexinfo','https://api.mexc.com/api/v3/exchangeInfo?symbol=BTCUSDC']])try{const r=await fetch(u),j=await r.json();if(k==='binbapi'){const L=new Set(arb.CK.concat('USDT'));say(k,j.data.filter(c=>L.has(c.coin)).map(c=>c.coin+' '+c.networkList.filter(n=>n.withdrawEnable&&n.depositEnable).map(n=>n.network+'='+n.withdrawFee).join(',')).join(' | '))}else say(k,'ok')}catch(e){say(k,'fail '+e)}})();
 await new Promise(r=>setTimeout(r,9000));
 const t0=Date.now(),SC={A:{},B:{},C:{},D:{}},live={A:{},B:{},C:{},D:{}},sec={A:0,B:0,C:0,D:0},ev={A:[],B:[],C:[],D:[]},best={A:[-9],B:[-9],C:[-9],D:[-9]};let n=0;const S=arb.S;
 const rts=(c)=>{const P=arb.PX[c]||{},o=[];for(const x in P)for(const y in P){const r=arb.route(c,x,y);if(r)o.push(r)}return o};
@@ -474,7 +478,7 @@ setInterval(()=>{n++;const now=Date.now(),got={A:{},B:{},C:{},D:{}};for(const cu
   for(const k in got){let any=0;for(const c in got[k]){const g=got[k][c];if(g.net>best[k][0])best[k]=[+g.net.toFixed(2),c,g.r];const e=live[k][c];if(g.net>.1){any=1;if(e){e.last=now;if(g.net>e.max){e.max=g.net;e.r=g.r}}else live[k][c]={c,t:now,last:now,max:g.net,r:g.r}}}
     for(const c in live[k]){const e=live[k][c];if(now-e.last>3000){if(e.last-e.t>=3000)ev[k].push(e);delete live[k][c]}}sec[k]+=any}
   if(n%5===0){say('min',((now-t0)/6e4).toFixed(1));for(const k in got){const a=[...ev[k],...Object.values(live[k]).filter(e=>e.last-e.t>=3000)];say(k,`share ${(sec[k]/n*100).toFixed(0)}% events ${a.length} best ${best[k]} :: `+a.sort((x,y)=>y.max-x.max).slice(0,14).map(e=>`${e.c} ${e.r} +${e.max.toFixed(2)} ${Math.round((e.last-e.t)/1e3)}s`).join('; '))}
-    const m={};for(const c of arb.CK){const b=arb.bk.mexcu[c];if(b.ok)m[c]=((b.a[0][0]/b.b[0][0]-1)*1e4).toFixed(1)}say('usdc',JSON.stringify(arb.usdc())+' spreads bp '+JSON.stringify(m))}},1000);
+    const m={};for(const c of arb.CK){const b=arb.bk.mexcu[c];if(b.ok)m[c]=((b.a[0][0]/b.b[0][0]-1)*1e4).toFixed(1)}say('usdc',JSON.stringify(arb.usdc())+' spreads bp '+Object.entries(m).map(x=>x.join(' ')).join(', '));say('live fees',Object.keys(arb.LIVE).length+' STRK '+arb.LIVE['binance STRK']+' closed '+Object.keys(arb.shut).filter(k=>arb.shut[k]))}},1000);
 </script>
 </body>
 </html>
