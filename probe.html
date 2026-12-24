@@ -1,8 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o" style="font-size:11px;white-space:pre-wrap">running</pre><script type="module">
-const C='BTC ETH SOL XRP BNB DOGE ADA TRX LINK LTC AVAX BCH ZEC HYPE SUI DOT UNI AAVE NEAR PEPE SHIB XLM HBAR ARB OP APT FIL ICP ETC INJ WLD ENA ONDO TAO STRK WLFI ALGO LDO ASTER ETHFI ORDI MORPHO XPL WIF BONK PENGU PUMP TRUMP RENDER TIA GALA'.split(' ');
-const O=[];const g=await(await fetch('https://api.bitget.com/api/v2/spot/public/coins')).json();const gm=Object.fromEntries(g.data.map(x=>[x.coin,x]));
-const px=Object.fromEntries((await(await fetch('https://data-api.binance.vision/api/v3/ticker/bookTicker')).json()).filter(x=>x.symbol.endsWith('USDT')).map(x=>[x.symbol.slice(0,-4),+x.bidPrice]));
-for(const c of C){const x=gm[c];let t='?';const t0=performance.now();try{const r=await fetch('https://api.gateio.ws/api/v4/spot/currencies/'+c);const j=await r.json();t=(j.chains||[]).map(y=>y.name+(y.withdraw_disabled?'!W':'')+(y.deposit_disabled?'!D':'')).join(',')+(j.withdraw_disabled?' ALLW':'')+(j.deposit_disabled?' ALLD':'')}catch(e){t=''+e}
- O.push(c+' $'+(px[c]||0)+' BG '+(x?x.chains.map(y=>y.chain+':'+y.withdrawFee+(y.extraWithdrawFee>0?'+'+y.extraWithdrawFee:'')+'=$'+(y.withdrawFee*(px[c]||0)).toFixed(3)+(y.withdrawable==='true'?'':'!W')+(y.rechargeable==='true'?'':'!D')).join(' '):'-')+' | GATE '+t);document.getElementById('o').textContent=O.join('\n')}
-O.push('END');document.getElementById('o').textContent=O.join('\n');
-</script>
