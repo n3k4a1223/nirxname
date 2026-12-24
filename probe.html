@@ -1,0 +1,26 @@
+<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o" style="font-size:11px;white-space:pre-wrap">running</pre><script type="module">
+const O=[],out=()=>document.getElementById('o').textContent=O.join('\n');
+const J=async u=>{const r=await fetch(u);const t=await r.text();O.push('  '+new URL(u).host+' '+r.status+' '+(t.length/1024|0)+'KB');return JSON.parse(t)};
+const FE={okx:.1,binance:.1,bitget:.1,gate:.1,htx:.2,cryptocom:.5,kraken:.8,bitstamp:.4};
+const SRC={
+ okx:async()=>(await J('https://www.okx.com/api/v5/market/tickers?instType=SPOT')).data.filter(x=>x.instId.endsWith('-USDT')).map(x=>[x.instId.slice(0,-5),+x.bidPx,+x.askPx,+x.volCcy24h]),
+ binance:async()=>(await J('https://data-api.binance.vision/api/v3/ticker/bookTicker')).filter(x=>x.symbol.endsWith('USDT')&&+x.bidPrice>0).map(x=>[x.symbol.slice(0,-4),+x.bidPrice,+x.askPrice,0]),
+ bitget:async()=>(await J('https://api.bitget.com/api/v2/spot/market/tickers')).data.filter(x=>x.symbol.endsWith('USDT')).map(x=>[x.symbol.slice(0,-4),+x.bidPr,+x.askPr,+x.usdtVolume]),
+ gate:async()=>(await J('https://api.gateio.ws/api/v4/spot/tickers')).filter(x=>x.currency_pair.endsWith('_USDT')).map(x=>[x.currency_pair.slice(0,-5),+x.highest_bid,+x.lowest_ask,+x.quote_volume]),
+ cryptocom:async()=>(await J('https://api.crypto.com/exchange/v1/public/get-tickers')).result.data.filter(x=>x.i.endsWith('_USDT')).map(x=>[x.i.slice(0,-5),+x.b,+x.k,+x.vv]),
+ kraken:async()=>Object.entries((await J('https://api.kraken.com/0/public/Ticker')).result).filter(x=>x[0].endsWith('USDT')).map(([k,x])=>[k.slice(0,-4).replace(/^XBT$/,'BTC').replace(/^XDG$/,'DOGE'),+x.b[0],+x.a[0],x.v[1]*x.c[0]]),
+ bitstamp:async()=>(await J('https://www.bitstamp.net/api/v2/ticker/')).filter(x=>x.pair.endsWith('/USDT')).map(x=>[x.pair.slice(0,-5),+x.bid,+x.ask,x.volume*x.last]),
+ htx:async()=>(await J('https://api.huobi.pro/market/tickers')).data.filter(x=>x.symbol.endsWith('usdt')).map(x=>[x.symbol.slice(0,-4).toUpperCase(),x.bid,x.ask,x.vol])};
+const st={},H={};let n=0,last={};
+const round=async()=>{const T={};await Promise.all(Object.keys(SRC).map(v=>SRC[v]().then(l=>{for(const[c,b,a,q]of l)if(b>0&&a>0)(T[c]??={})[v]=[b,a,q]}).catch(e=>O.push('FAIL '+v+' '+e))));n++;last=T;
+ for(const c in T){const vs=Object.keys(T[c]);if(vs.length<4)continue;let best=-9,bp='',raw=-9;for(const x of vs)for(const y of vs)if(x!==y&&x!=='htx'&&y!=='htx'){const g=(T[c][y][0]/T[c][x][1]-1)*100,m=g-FE[x]-FE[y];if(m>best){best=m;bp=x+'>'+y}if(g>raw)raw=g}const h=H[c]??={n:0,s:0,mx:-9,raw:0,p:{}};h.n++;h.s+=best;h.raw+=raw;if(best>h.mx)h.mx=best;h.p[bp]=(h.p[bp]||0)+1}};
+try{const g=await J('https://api.gateio.ws/api/v4/spot/currencies');st.gate=Object.fromEntries(g.map(x=>[x.currency,(x.withdraw_disabled?'W':'')+(x.deposit_disabled?'D':'')]));O.push('gate cur sample '+JSON.stringify(g.find(x=>x.currency==='XRP')).slice(0,400))}catch(e){O.push('gate cur '+e)}
+try{const g=(await J('https://api.bitget.com/api/v2/spot/public/coins')).data;st.bitget=Object.fromEntries(g.map(x=>[x.coin,(x.chains.some(y=>y.withdrawable==='true')?'':'W')+(x.chains.some(y=>y.rechargeable==='true')?'':'D')]))}catch(e){O.push('bitget cur '+e)}
+out();await round();O.push('--- round 1 done');out();for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,7e3));const k=O.length;await round();O.length=k;out()}
+const L=Object.entries(H).filter(([c,h])=>h.n>=4).map(([c,h])=>({c,v:Object.keys(last[c]),vol:Math.max(...Object.values(last[c]).map(x=>x[2]||0)),h})).filter(x=>x.vol>3e5);
+O.push('coins on >=4: '+L.length);
+const code={okx:'O',binance:'B',bitget:'G',gate:'g',cryptocom:'c',kraken:'K',bitstamp:'S',htx:'h'};
+const row=x=>x.c+' '+x.v.map(v=>code[v]).join('')+' vol'+(x.vol/1e6).toFixed(1)+'M raw'+(x.h.raw/x.h.n).toFixed(3)+' avg'+(x.h.s/x.h.n).toFixed(3)+' max'+x.h.mx.toFixed(3)+' '+Object.entries(x.h.p).sort((a,b)=>b[1]-a[1])[0][0]+(st.gate?.[x.c]?' gate:'+st.gate[x.c]:'')+(st.bitget?.[x.c]?' bg:'+st.bitget[x.c]:'');
+O.push('=== by coverage & volume');O.push(...L.sort((a,b)=>b.v.length-a.v.length||b.vol-a.vol).slice(0,90).map(row));
+O.push('=== by avg net');O.push(...L.sort((a,b)=>b.h.s/b.h.n-a.h.s/a.h.n).slice(0,70).map(row));O.push('END');out();
+</script>
