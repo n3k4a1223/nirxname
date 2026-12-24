@@ -125,6 +125,12 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
 #hint{padding-bottom:14px}#chint{padding-bottom:18px;color:var(--mute);margin-top:-8px}
 .wait{color:var(--mute)}.row .net.wait{font-weight:600}
 #list.g{min-height:219px}.none{padding:26px 0;border-block:1px solid var(--rule)}.two2{display:flex;flex-wrap:wrap;gap:10px 14px}
+#sl{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}
+.simf{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;border-top:2px solid var(--ink);padding:14px 0 18px}.simf>div{min-width:0}.simf b,.simf small{display:block}.simf b{font-size:18px}.simf small{font-size:14px}
+.sv{font-size:clamp(28px,9vw,44px);font-weight:800;line-height:1.15;margin-top:8px;text-align:right;white-space:nowrap}.simf .su{text-align:right;margin-bottom:6px}.st2{min-height:3.2em}
+.slh,#sl li{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px;gap:0 8px;align-items:center}.slh{font-size:14px;border-bottom:2px solid var(--ink);padding-bottom:6px}.slh span+span,.sr{text-align:left}
+#sl li{padding:10px 0;border-bottom:1px solid var(--rule)}#sl .lg{display:grid;gap:2px;min-width:0}#sl .lg small{font-size:14px}.sr{font-size:14px}.sr.n{font-size:16px;font-weight:700}
+#se{border-top:0}.sm2{font-size:14px;margin-top:12px}.lit{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0 6px}.lit[hidden]{display:none}
 #log{max-height:560px;overflow:auto}#log .lg{display:grid;gap:2px;min-width:0}#log .lg small{font-size:14px}
 </style>
 </head>
@@ -152,6 +158,16 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
 <section class="sec"><div class="w">
   <div class="lh"><div><h2>کۆینەکان</h2><p class="mute" id="ld"></p></div><div class="two2"><div class="seg" id="flt" role="group" aria-label="کام کۆین پیشان بدرێت"></div><div class="seg" id="num" role="group" aria-label="ژمارەی کۆینەکان"></div></div></div>
   <div id="list"></div><button id="more"></button>
+</div></section>
+
+<section class="sec"><div class="w">
+  <div class="lh"><div><h2>تاقیکردنەوە بێ پارە</h2><p class="mute" id="sd"></p></div><div class="seg" id="sim" role="group" aria-label="تاقیکردنەوە بێ پارە"></div></div>
+  <div class="simf"><div><b>بە دەست</b><small class="mute">10 چرکە دوای سەوزبوون</small><div class="n sv mute" id="sh">0.00</div><small class="n su">USDT</small><small class="mute st2" id="th"></small></div><div><b>زۆر خێرا</b><small class="mute">1 چرکە دوای سەوزبوون</small><div class="n sv mute" id="sf">0.00</div><small class="n su">USDT</small><small class="mute st2" id="tf"></small></div></div>
+  <div class="slh mute"><span>دەرفەت</span><span>بە دەست</span><span>زۆر خێرا</span></div>
+  <ul id="sl"></ul><p class="mute none" id="se">هێشتا هیچ مامەڵەیەکی خەیاڵی نەکراوە. چاوەڕێی یەکەم سەوزە.</p>
+  <p class="mute sm2" id="sw"></p><p class="mute sm2" id="sn"></p><p class="mute sm2">«لەدەست چوو» واتە پێش ئەوەی دەستی پێ بگات، قازانجەکە نەمابوو. تەنها کاتێک کار دەکات کە پەڕەکە کراوە بێت و شاشەکە داگیرساو بێت.</p>
+  <div id="litw" class="lit"><span class="mute">شاشەی مۆبایلەکە</span><div class="seg" id="lit" role="group" aria-label="شاشەی مۆبایلەکە"></div></div>
+  <button class="lnk" id="sx" hidden>لە سەرەتاوە دەست پێ بکەرەوە</button>
 </div></section>
 
 <section class="sec"><div class="w two">
@@ -257,7 +273,7 @@ const route=(c,x,y)=>{
   const q1=q0*(1-fx)-w;if(q1<=0)return null;const u=sellFill(Y.b,q1);if(u==null)return null;
   // MetaMask shows its fee inside the price, so it is part of the price here too
   const dx=x==='metamask',dy=y==='metamask',ps=u/q1*(dy?1-fy:1),qb=dx?q0*(1-fx):q0,gas=X.gas[0]+Y.gas[1],
-    r={c,x,y,k:c+x+y,h:c+home(x)+home(y),age:Math.max(X.via==='dex'?X.age/4:X.age,Y.via==='dex'?Y.age/4:Y.age),sp:P[y].b/P[x].a,gap:qb*ps-S.amt,fb:dx?0:q0*fx*ps,mv:w*ps,fs:dy?0:u*fy,gas};
+    r={c,x,y,q:q1,k:c+x+y,h:c+home(x)+home(y),age:Math.max(X.via==='dex'?X.age/4:X.age,Y.via==='dex'?Y.age/4:Y.age),sp:P[y].b/P[x].a,gap:qb*ps-S.amt,fb:dx?0:q0*fx*ps,mv:w*ps,fs:dy?0:u*fy,gas};
   r.net=qb*ps-S.amt-r.fb-r.mv-r.fs-gas;r.pc=r.net/S.amt*100;r.need=(r.fb+r.mv+r.fs+r.gas)/S.amt*100;return r};
 // a gap that lasts for most of a minute is not an opportunity: it usually means transfers are blocked. More than 2% is a different coin or a closed wallet
 const odd=new Map,late=(v,c)=>odd.has(v+c)&&Date.now()-odd.get(v+c)>45e3;
@@ -434,11 +450,41 @@ const verdict=r=>{const win=r?.sure,idle=S.g&&r&&!win&&!(r.net>least()),wait=r&&
   L[2].replaceChildren(el('span','n',nf(S.amt,0)),' USDT دوای کرێ دەبێتە ',el('span','n',nf(S.amt+r.net)));
   b.firstChild.data=sg(r.net);b.lastChild.textContent='USDT ('+sg(r.pc,3)+'%)';b.className='n'+(win?'':' wait')};
 // every confirmed opportunity is written down once per coin: its best route, and how long it was in profit altogether
-let logDirty=true;const note=l=>{const n=Date.now();for(const r of l){let o=log.find(x=>x.c===r.c&&n-x.end<9e4);if(!o){log.unshift(o={c:r.c,t:r.t0,r,max:r.net,end:r.t0,ms:0});log.length=Math.min(log.length,100);if(n-beeped>4e3){beeped=n;beep()}}
-  o.ms+=n-o.end<4500?n-o.end:0;o.end=n;if(r.net>o.max){o.max=r.net;o.r=r}}if(l.length)logDirty=true};
+let logDirty=true,logNew=false;const note=l=>{const n=Date.now();for(const r of l){let o=log.find(x=>x.c===r.c&&n-x.end<9e4);if(!o){log.unshift(o={c:r.c,t:r.t0,r,max:r.net,end:r.t0,ms:0});log.length=Math.min(log.length,100);if(n-beeped>4e3){beeped=n;beep()}}
+  o.ms+=n-o.end<4500?n-o.end:0;o.end=n;if(r.net>o.max){o.max=r.net;o.r=r}}if(l.length)logDirty=logNew=true};
 const span=ms=>{const s=Math.max(1,Math.round(ms/1e3));return s<60?s+' چرکە':Math.floor(s/60)+' خولەک'+(s%60?' و '+s%60+' چرکە':'')};
-const drawLog=()=>{if(!logDirty)return;logDirty=false;keepLog();const u=$('log');$('lc').hidden=!log.length;$('ln').textContent=log.length?log.length+' دەرفەت، لەم ئامێرەدا هەڵگیراون.':'';if(!log.length){u.replaceChildren(el('li','mute','هێشتا هیچ ڕێگایەک دوای کرێکان قازانجی نەکردووە.'));return}
+const drawLog=()=>{if(!logDirty)return;logDirty=false;if(logNew)keepLog();const u=$('log');$('lc').hidden=!log.length;$('ln').textContent=log.length?log.length+' دەرفەت، لەم ئامێرەدا هەڵگیراون.':'';if(!log.length){u.replaceChildren(el('li','mute','هێشتا هیچ ڕێگایەک دوای کرێکان قازانجی نەکردووە.'));return}
   u.replaceChildren(...log.map(o=>{const l=el('li'),a=el('span','lg'),h=el('span','',o.c+' لە '+V[o.r.x].n+' بۆ '+V[o.r.y].n),d=el('small','mute');d.append(el('span','n',when(o.t)),'، '+span(o.ms)+' لە قازانجدا بوو');a.append(h,d);l.append(a,el('span','n up',sg(o.max)));return l}))};
+/* ---------- trial without money: what each opportunity would really have brought ---------- */
+// two traders follow every green coin. 'h' looks again 10 s after it turns green and has both orders filled at 12 s, 'f' needs 1 and 1.5 s.
+// Each one goes ahead only if there is still a profit when it looks, and gets whatever the prices give when the orders are filled, loss included
+const WHO=[['h',1e4,12e3],['f',1e3,1500]],TRIP={BTC:30,BCH:30,FIL:30,ZEC:25,ETC:20,LTC:15,DOGE:15},trip=c=>(TRIP[c]??5)*6e4;   // rough minutes for a transfer
+const fresh0=()=>({on:true,ms:0,l:[],h:{v:0,w:0,b:0,m:0},f:{v:0,w:0,b:0,m:0}});
+const simLoad=()=>{const o=store.get('sim',null);return o&&Array.isArray(o.l)&&o.h&&o.f?{...fresh0(),...o,l:o.l.filter(e=>e&&NAME[e.c]&&V[e.x]&&V[e.y]&&e.h&&e.f)}:null};
+const SIM=simLoad()||fresh0();
+let simAt=0,simDirty=true,simMin=-1,simSaved=0;const running=a=>a.s<3;
+const simEnd=(e,k,s,v)=>{const a=e[k],T=SIM[k];a.s=s;delete a.q;simDirty=true;if(s===3){a.v=v;T.v+=v;v>0?T.w++:T.b++}else if(s===4)T.m++;if(!running(e.h)&&!running(e.f))e.z=Date.now()};
+const simStep=mains=>{const n=Date.now(),dt=n-simAt;simAt=n;if(!SIM.on)return;if(dt<4e3)SIM.ms+=dt;
+  for(const r of mains){if(!r.sure)continue;const wait=S.mode==='move'&&home(r.x)!==home(r.y);
+    // the money is one amount: when it travels, nothing else is bought until it is back. With money on both sides, a coin rests 5 minutes while its balance returns
+    if(SIM.l.some(e=>wait||e.m?running(e.h)||running(e.f)||n-(e.z||e.t)<3e5:e.c===r.c&&n-e.t<3e5))continue;
+    SIM.l.unshift({c:r.c,x:r.x,y:r.y,t:n,a:S.amt,m:wait?1:0,h:{s:0},f:{s:0}});SIM.l.length=Math.min(SIM.l.length,200);simDirty=true}
+  for(const e of SIM.l)for(const[k,look,fill]of WHO){const a=e[k],d=n-e.t;if(!running(a))continue;
+    if(a.s<2&&(e.a!==S.amt||d>(a.s?fill:look)+4e3)){simEnd(e,k,5);continue}                                                  // the page was asleep or the amount changed: no result
+    if(a.s===0&&d>=look){const r=route(e.c,e.x,e.y);if(r&&r.net>0){a.s=1;simDirty=true}else simEnd(e,k,4)}
+    if(a.s===1&&d>=fill){const r=route(e.c,e.x,e.y);if(!r)simEnd(e,k,5);else if(!e.m)simEnd(e,k,3,r.net);else{a.s=2;a.q=r.q;a.g=bk[e.x][e.c].gas[0];a.z=n+trip(e.c);simDirty=true}}
+    if(a.s===2&&n>=a.z){const B=bk[e.y]?.[e.c],u=B?.ok?sellFill(B.b,a.q):null;if(u!=null)simEnd(e,k,3,u*(1-taker(e.y)/100)-(a.g||0)-B.gas[1]-e.a);else if(n-a.z>36e5)simEnd(e,k,5)}}
+  if(!simSaved)simSaved=n;else if(n-simSaved>1e4){simSaved=n;simKeep()}};
+// nothing is written until something was read: an empty start never replaces a longer record
+let simRead=false;const simKeep=()=>{if(!simRead){simRead=true;const o=simLoad();if(o&&o.ms>SIM.ms&&o.l.length>SIM.l.length){Object.assign(SIM,o);simDirty=true}}store.set('sim',SIM)};
+const drawSim=()=>{const mn=Math.floor(SIM.ms/6e4);if(!simDirty&&mn===simMin)return;simMin=mn;if(simDirty&&SIM.l.length)simKeep();simDirty=false;
+  for(const k of['h','f']){const T=SIM[k],n=T.w+T.b,b=$('s'+k);b.textContent=n?sg(T.v):'0.00';b.className='n sv'+(n?T.v>=0?' up':' down':' mute');$('t'+k).replaceChildren(T.w+' قازانج، '+T.b+' زەرەر',el('br'),T.m+' لەدەست چوو')}
+  $('sw').textContent='کاتی چاودێری: '+(mn>=60?Math.floor(mn/60)+' کاتژمێر و ':'')+mn%60+' خولەک. '+(SIM.on?'':'ئێستا وەستاوە.');
+  const cell=a=>a.s===3?el('span','n sr '+(a.v>=0?'up':'down'),sg(a.v)):el('span','sr mute',a.s===4?'لەدەست چوو':a.s===2?'لە ڕێگادایە':a.s===5?'–':'…');
+  $('sl').replaceChildren(...SIM.l.map(e=>{const l=el('li'),a=el('span','lg'),d=el('small','mute'),h=el('span');h.append(el('b','',e.c),' ',el('small','n mute',when(e.t)));d.textContent='لە '+V[e.x].n+' بۆ '+V[e.y].n;a.append(h,d);l.append(a,cell(e.h),cell(e.f));return l}));$('se').hidden=SIM.l.length>0;$('sx').hidden=!SIM.l.length};
+// keeping the screen on while watching
+let lock=null;const awake=async()=>{try{if(S.lit&&!document.hidden&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null});if(!S.lit)lock?.release()}else if(!S.lit&&lock)await lock.release()}catch{}};
+document.addEventListener('visibilitychange',awake);
 const NS='http://www.w3.org/2000/svg',sv=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const i in a)e.setAttribute(i,a[i]);if(x!=null)e.textContent=x;return e};
 const plot=()=>{const g=$('plot'),W=g.clientWidth,H=g.clientHeight;g.replaceChildren();if(!W||hist.length<2)return;g.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const v=hist.map(p=>p[1]),mx=Math.max(...v),R=step('p',Math.max(...v.map(Math.abs),.05)),up=mx>0,hi=up?R:R*.12,lo=-R,t0=hist[0][0],t1=hist.at(-1)[0],tw=[3e5,9e5,36e5,108e5,432e5,1728e5].find(x=>x>=t1-t0)||t1-t0,te=t0+tw,X=t=>2+(t-t0)/tw*(W-12),Y=y=>14+(hi-y)/(hi-lo)*(H-44),z=Y(0);
@@ -453,6 +499,10 @@ const controls=()=>{
   seg('mode',[['move','کڕین، ناردن، فرۆشتن'],['both','پارە لە هەردوو لا']],S.mode,k=>{S.mode=k;reset()});
   seg('cut',[[false,'ئاسایی'],[true,'داشکێنراو']],S.cut,k=>{S.cut=k;reset();fees()});
   seg('snd',[[true,'بە دەنگ'],[false,'بێ دەنگ']],S.snd,k=>{S.snd=k;if(k)beep()});
+  seg('sim',[[true,'داگیرساو'],[false,'وەستاو']],SIM.on,k=>{SIM.on=k;if(!k)for(const e of SIM.l)for(const w of['h','f'])if(running(e[w])&&e[w].s<2)simEnd(e,w,5);simDirty=true;store.set('sim',SIM);drawSim()});
+  seg('lit',[[true,'با نەکوژێتەوە'],[false,'ئاسایی']],!!S.lit,k=>{S.lit=k;awake()});$('litw').hidden=!('wakeLock'in navigator);
+  $('sd').replaceChildren('کاتێک کۆینێک سەوز دەبێت، سایتەکە خۆی بە ',el('span','n',nf(S.amt,0)+' USDT'),'ی خەیاڵی دەیکڕێت و دەیفرۆشێت. هیچ پارەیەکی ڕاستەقینە بەکارنایەت.');
+  $('sn').textContent=S.mode==='move'?'دوای کڕین چاوەڕێی ناردن دەکات (نزیکەی 5 خولەک، BTC 30)، و ئینجا بە نرخی ئەو کاتە دەیفرۆشێت. تا پارەکە دەگەڕێتەوە، هیچی تر ناکڕێت.':'وا دادەنێت کۆینەکەت پێشوەختە لەو پلاتفۆرمەدا هەبوو کە لێی دەفرۆشێت. گۆڕانی نرخی ئەو کۆینەی هەڵیدەگریت نەژمێردراوە.';
   seg('flt',[[true,'تەنها سەوز'],[false,'هەموو']],S.g,k=>{if(openCoin)toggle(openCoin);S.g=k;touched=0;$('list').replaceChildren();setTimeout(order)});
   $('ld').textContent=S.g?'تەنها ئەو کۆینانە دەردەکەون کە ئێستا دوای هەموو کرێکان قازانجیان هەیە. ژمارەکە قازانجە بە USDT، و لە ژێریدا جیاوازیی ئێستا / ئەو جیاوازییەی پێویستە.':'سەوز واتە ئێستا قازانجی هەیە. ئەوانی تر واتە چاوەڕێ بکە: ژمارەکە پێشانی دەدات ئەگەر ئێستا بیکەیت چەند زەرەر دەکەیت. لە ژێریدا جیاوازیی ئێستا / ئەو جیاوازییەی پێویستە.';none.textContent='ئێستا هیچ کۆینێک سەوز نییە. کاتێک یەکێک قازانجی هەبوو، خۆی لێرە دەردەکەوێت.';
   seg('num',[[10,'10'],[25,'25'],[50,'50']],S.n,k=>{if(openCoin)toggle(openCoin);S.n=k;CK=ALL.slice(0,k);reset();wire();touched=0});
@@ -466,7 +516,8 @@ for(const e of['pointerdown','wheel'])$('list').addEventListener(e,()=>{touched=
 $('amt').value=nf(S.amt,0);$('amt').oninput=e=>{const v=digits(e.target.value);if(v>=10&&v<=1e6){S.amt=v;reset();save();wire();for(const c of MAJ)bk.metamask[c].t=0;render()}};$('amt').onblur=()=>{$('amt').value=nf(S.amt,0)};
 const fees=()=>{const c=$('wc').value||'BTC';$('fees').tBodies[0].replaceChildren(...VK.filter(v=>has(v,c)).map(v=>{const r=el('tr');r.append(el('td','',V[v].n),...[[taker(v),y=>{S.tk[v]=y},'کرێی مامەڵە'],[wfee(v,c),y=>{S.wd[v+' '+c]=y},'ناردنی '+c]].map(([x,set,l],i)=>{const t=el('td'),n=el('input');n.value=x;n.inputMode='decimal';n.setAttribute('aria-label',V[v].n+' '+l);if(i&&(v==='mexcu'||v==='metamask'&&c==='BTC'))n.disabled=true;n.oninput=()=>{const y=digits(n.value);if(y>=0&&n.value.trim()){set(y);reset();save();render()}};t.append(n);return t}));return r}))};
 $('wc').replaceChildren(...ALL.map(c=>{const o=el('option','',c);o.value=c;return o}));$('wc').onchange=fees;
-$('lc').onclick=()=>{log=[];logDirty=true;drawLog();render()};
+$('sx').onclick=()=>{Object.assign(SIM,fresh0());simRead=true;simDirty=true;store.set('sim',SIM);controls();drawSim()};
+$('lc').onclick=()=>{log=[];logDirty=logNew=true;drawLog();render()};
 $('rf').onclick=()=>{S.tk={};S.wd={};save();fees();render()};
 const status=()=>{const up=S.on.filter(v=>CK.some(c=>bk[v][c]?.ok)),a=el('span');a.append(el('span','n',up.length+' / '+S.on.length),' پلاتفۆرم زیندوون');$('st').replaceChildren(a);
   if(performance.now()>9e3)for(const b of $('ven').querySelectorAll('[data-v]'))b.classList.toggle('dead',S.on.includes(b.dataset.v)&&!up.includes(b.dataset.v))};
@@ -476,13 +527,13 @@ let lastB=0;setInterval(()=>{const k=(bytes-lastB)/1024/5;lastB=bytes;$('net').t
 let due=0,lastPlot=0,lastSt=0,lastOrd=0;
 const render=()=>{due=0;const t=Date.now(),A=CK.map(c=>{watch(c);price(c);return[c,routes(c)]});confirm(A.flatMap(x=>x[1]));let top=null;const mains=[];
   for(const[c,rs0]of A){const rs=rs0.filter(r=>!r.old);for(const r of rs)if(!top||r.net>top.net)top=r;rs.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||(b.sp>1?1:0)-(a.sp>1?1:0)||(a.sp>1?b.net-a.net:b.sp-a.sp||b.net-a.net));const r=keep(c,rs);if(r)mains.push(r);drawRow(c,r);if(c===openCoin)drawCoin(c,rs,r)}
-  for(const r of mains)if(r.sure)lastG[r.c]=t;note(mains.filter(r=>r.sure));verdict(keep('all',mains.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||b.net-a.net),1));
+  for(const r of mains)if(r.sure)lastG[r.c]=t;note(mains.filter(r=>r.sure));simStep(mains);verdict(keep('all',mains.sort((a,b)=>(b.sure?1:0)-(a.sure?1:0)||b.net-a.net),1));
   if(top&&(!hist.length||t-hist.at(-1)[0]>1500)){hist.push([t,top.pc]);if(hist.length>1200)hist=hist.filter((_,i)=>i%2)}
   if(t-lastOrd>(performance.now()<15e3?1500:6e3)||!$('list').children.length){lastOrd=t;order()}
-  if(S.g&&greens().join()!==shownG)order();if(t-lastPlot>1500){lastPlot=t;plot();drawLog()}if(t-lastSt>1e3){lastSt=t;status()}};
+  if(S.g&&greens().join()!==shownG)order();if(t-lastPlot>1500){lastPlot=t;plot();drawLog();drawSim()}if(t-lastSt>1e3){lastSt=t;status()}};
 function soon(){if(!due)due=setTimeout(render,350)}
-wire();controls();fees();status();drawLog();render();setInterval(soon,2e3);const ro=new ResizeObserver(plot);ro.observe($('plot'));
-self.arb={stuck,UB,LIVE,usdc,log,taker,wfee,home,VK,bk,route,routes,S,conn,PX,shut,rows,closed,late,get CK(){return CK}};
+wire();controls();fees();status();drawLog();drawSim();awake();render();setInterval(soon,2e3);const ro=new ResizeObserver(plot);ro.observe($('plot'));
+self.arb={SIM,TRIP,stuck,UB,LIVE,usdc,log,taker,wfee,home,VK,bk,route,routes,S,conn,PX,shut,rows,closed,late,get CK(){return CK}};
 </script>
 </body>
 </html>
