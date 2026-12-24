@@ -307,7 +307,7 @@ const kept={},keep=(k,rs,byNet)=>{const b=rs[0],o=kept[k],t=Date.now();if(!b){de
 const drawCoin=(c,rs)=>{const u=ui[c],P=PX[c],live=Object.keys(P),pr=live.filter(v=>v!=='metamask').flatMap(v=>[P[v].a,P[v].b]),md=pr.slice().sort((a,b)=>a-b)[pr.length>>1]||1,sp=step('x'+c,Math.max(...pr.map(p=>Math.abs(p/md-1)),1e-5))*md*2,lo=md-sp/2,r=keep(c,rs),low=r&&!r.sure||r&&r.sp===Math.max(...rs.map(x=>x.sp));
   for(const v of VK){const o=u.rows[v],q=P[v],b=bk[v][c];o.r.hidden=!S.on.includes(v);if(o.r.hidden)continue;o.r.classList.toggle('off',!q||q.thin||(b.via==='dex'&&b.age>15e3));o.w.textContent=CUT[v]?'ناردن ڕاگیراوە':v==='metamask'&&c==='BTC'?'WBTC':q&&late(v,c)?'بەردەوام جیاوازە':q?.thin?'قووڵایی کەمە':'';
     o.a.className='p n'+(r?.x===v?' best b':'')+(o.a.classList.contains('fu')?' fu':o.a.classList.contains('fd')?' fd':'');o.b.className='p n'+(r?.y===v?' best s':'')+(o.b.classList.contains('fu')?' fu':o.b.classList.contains('fd')?' fd':'');
-    if(!q){put(o.a,'–');put(o.b,'–');o.i.style.width=0;continue}
+    o.i.hidden=!q;if(!q){put(o.a,'–');put(o.b,'–');continue}
     put(o.a,nf(q.a,COINS[c].d),o.pa&&q.a-o.pa);put(o.b,nf(q.b,COINS[c].d),o.pb&&q.b-o.pb);o.pa=q.a;o.pb=q.b;
     const at=y=>Math.max(0,Math.min(98,(y-lo)/sp*96+1)),x0=at(Math.min(q.a,q.b));o.i.style.left=x0+'%';o.i.style.width=at(Math.max(q.a,q.b))-x0+'%'}
   const tag=(e,v,p)=>v?e.replaceChildren(el('span','',V[v].n),el('span','n',nf(p,COINS[c].d))):e.replaceChildren('–');
