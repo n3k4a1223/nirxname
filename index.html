@@ -162,7 +162,7 @@ class Book{
   touch(via){this.t=Date.now();this.via=via;this.dirty=true}
   trim(n){for(const s of[0,1])if(this.m[s].size>n)this.m[s]=new Map([...this.m[s]].sort((x,y)=>s?x[0]-y[0]:y[0]-x[0]).slice(0,n))}
   sides(){if(this.dirty){this.b=[...this.m[0]].sort((x,y)=>y[0]-x[0]);this.a=[...this.m[1]].sort((x,y)=>x[0]-y[0]);this.dirty=false}return this}
-  get ok(){this.sides();return this.b.length&&this.a.length&&this.b[0][0]<=this.a[0][0]*1.0005&&Date.now()-this.t<(this.via==='dex'?4e4:1.2e4)}
+  get ok(){this.sides();return this.b.length&&this.a.length&&this.b[0][0]<=this.a[0][0]*1.0005&&Date.now()-this.t<(this.via==='dex'?9e4:1.2e4)}
 }
 const bk=Object.fromEntries(VK.map(v=>[v,Object.fromEntries(CK.map(c=>[c,new Book]))]));
 const buyFill=(a,usdt)=>{let left=usdt,q=0;for(const[p,s]of a){const c=p*s;if(c>=left)return q+left/p;q+=s;left-=c}return null};
@@ -203,10 +203,13 @@ const USDT='0xdAC17F958D2ee523a2206206994597C13D831ec7',TK={BTC:['0x2260FAC5E554
 const units=(q,d)=>d>9?(BigInt(Math.floor(q*1e9))*10n**BigInt(d-9)).toString():String(Math.floor(q*10**d));
 const kyber=async(a,b,n)=>{const r=(await get(`https://aggregator-api.kyberswap.com/ethereum/api/v1/routes?tokenIn=${a}&tokenOut=${b}&amountIn=${n}&gasInclude=true`)).data.routeSummary;return[+r.amountOut,+r.gasUsd]};
 const jup=async(a,b,n)=>[+(await get(`https://lite-api.jup.ag/swap/v1/quote?inputMint=${a}&outputMint=${b}&amount=${n}&slippageBps=50`)).outAmount,.01];
-const dex=async()=>{if(document.hidden)return;const amt=S.amt;for(const c of CK)try{let q,u,g1,g2;
-  if(c==='SOL'){[q,g1]=await jup(SU,SM,units(amt,6));q/=1e9;[u,g2]=await jup(SM,SU,units(q,9))}else{const[t,d]=TK[c];[q,g1]=await kyber(USDT,t,units(amt,6));q/=10**d;[u,g2]=await kyber(t,USDT,units(q,d))}
-  u/=1e6;if(!(q>0&&u>0)||amt!==S.amt)continue;const b=bk.metamask[c];b.m=[new Map([[u/q,Infinity]]),new Map([[amt/q,Infinity]])];b.gas=[g1,g2];b.touch('dex');soon()}catch{}};
-const dexLoop=async()=>{await dex();setTimeout(dexLoop,9e3)};dexLoop();
+const rest=ms=>new Promise(r=>setTimeout(r,ms));
+const quote=async c=>{const amt=S.amt;let q,u,g1,g2;
+  if(c==='SOL'){[q,g1]=await jup(SU,SM,units(amt,6));q/=1e9;await rest(1e3);[u,g2]=await jup(SM,SU,units(q,9))}
+  else{const[t,d]=TK[c];[q,g1]=await kyber(USDT,t,units(amt,6));q/=10**d;await rest(5e3);[u,g2]=await kyber(t,USDT,units(q,d))}   // KyberSwap allows few requests, so they are spaced out
+  u/=1e6;if(!(q>0&&u>0)||amt!==S.amt)return;const b=bk.metamask[c];b.m=[new Map([[u/q,Infinity]]),new Map([[amt/q,Infinity]])];b.gas=[g1,g2];b.touch('dex');soon()};
+const loop=async(cs,gap)=>{for(;;)for(const c of cs){if(!document.hidden)try{await quote(c)}catch{await rest(12e3)}await rest(gap)}};
+loop(['SOL'],7e3);loop(['ETH','BTC'],5e3);
 
 /* ---------- page ---------- */
 const put=(e,t,dir)=>{if(e.textContent===t)return;const had=e.textContent;e.textContent=t;if(had&&dir){e.classList.remove('fu','fd');void e.offsetWidth;e.classList.add(dir>0?'fu':'fd')}};
@@ -246,7 +249,7 @@ const drawLog=()=>{const u=$('log');if(!log.length){u.replaceChildren(el('li','m
 const NS='http://www.w3.org/2000/svg',sv=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const i in a)e.setAttribute(i,a[i]);if(x!=null)e.textContent=x;return e};
 const plot=()=>{const g=$('plot'),W=g.clientWidth,H=g.clientHeight;g.replaceChildren();if(!W||hist.length<2)return;g.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const v=hist.map(p=>p[1]),hi=Math.max(.05,...v),lo=Math.min(-.05,...v),t0=hist[0][0],t1=hist.at(-1)[0],X=t=>2+(t-t0)/(t1-t0||1)*(W-12),Y=y=>14+(hi-y)/(hi-lo)*(H-44),z=Y(0);
-  g.append(sv('path',{d:`M0 ${z}H${W}`,stroke:'var(--ink)','stroke-width':1.5}),sv('text',{x:W,y:z-7,'text-anchor':'end'},'0%'),
+  g.append(sv('path',{d:`M0 ${z}H${W}`,stroke:'var(--ink)','stroke-width':1.5}),sv('text',{x:W-2,y:z-7,'text-anchor':'end',direction:'ltr'},'0%'),
     sv('path',{d:'M'+hist.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L'),fill:'none',stroke:v.at(-1)>0?'var(--up)':'var(--down)','stroke-width':2.5,'stroke-linejoin':'round'}),sv('circle',{cx:X(t1),cy:Y(v.at(-1)),r:5,fill:v.at(-1)>0?'var(--up)':'var(--down)'}),
     sv('text',{x:0,y:H-6,direction:'ltr'},clock(t0)),sv('text',{x:W,y:H-6,'text-anchor':'end',direction:'ltr'},clock(t1)),sv('text',{x:0,y:Math.min(H-26,Math.max(z+20,Y(Math.max(...v))-9)),direction:'ltr'},'max '+sg(Math.max(...v),3)+'%'))};
 
@@ -256,7 +259,7 @@ const controls=()=>{
   seg('snd',[[true,'بە دەنگ'],[false,'بێ دەنگ']],S.snd,k=>{S.snd=k;if(k)beep()});
   $('ven').replaceChildren(...VK.map(v=>{const b=el('button');b.append(dot(v),V[v].n);b.setAttribute('aria-pressed',S.on.includes(v));b.onclick=()=>{S.on=S.on.includes(v)?S.on.filter(x=>x!==v):VK.filter(x=>x===v||S.on.includes(x));hist=[];save();controls();render()};return b}));
   $('hint').textContent=S.mode==='move'?'کۆینەکە لە بازاڕە هەرزانەکە دەکڕیت، دەینێریت بۆ بازاڕە گرانەکە و دەیفرۆشیت. نرخەکە لە کاتی ناردندا دەگۆڕێت، بۆیە ئەنجامی ڕاستەقینە دەکرێت خراپتر یان باشتر بێت.':'پێشوەختە USDT لە یەکێکیان و کۆین لە ئەوی تریان دادەنێیت، و لە هەمان چرکەدا لێرە دەکڕیت و لەوێ دەفرۆشیت. ناردن و چاوەڕوانی نییە، بەڵام دەبێت دواتر باڵانسەکان ڕێک بخەیتەوە.'};
-$('amt').value=nf(S.amt,0);$('amt').oninput=e=>{const v=digits(e.target.value);if(v>=10&&v<=1e6){S.amt=v;hist=[];save();for(const c of CK)bk.metamask[c].t=0;dex();render()}};$('amt').onblur=()=>{$('amt').value=nf(S.amt,0)};
+$('amt').value=nf(S.amt,0);$('amt').oninput=e=>{const v=digits(e.target.value);if(v>=10&&v<=1e6){S.amt=v;hist=[];save();for(const c of CK)bk.metamask[c].t=0;render()}};$('amt').onblur=()=>{$('amt').value=nf(S.amt,0)};
 const fees=()=>$('fees').tBodies[0].replaceChildren(...VK.map(v=>{const r=el('tr'),h=el('td','',V[v].n);r.append(h,...S.fees[v].map((x,i)=>{const t=el('td'),n=el('input');n.value=x;n.inputMode='decimal';n.setAttribute('aria-label',V[v].n+' '+(i?'ناردنی '+CK[i-1]:'کرێی مامەڵە'));if(v==='metamask'&&i===1)n.disabled=true;n.oninput=()=>{const y=digits(n.value);if(y>=0&&n.value.trim()){S.fees[v][i]=y;hist=[];save();render()}};t.append(n);return t}));return r}));
 $('rf').onclick=()=>{S.fees=structuredClone(FEES);save();fees();render()};
 const status=()=>$('st').replaceChildren(...VK.map(v=>{const n=CK.filter(c=>bk[v][c].ok).length,s=el('span',n?'':'off');s.append(dot(v),V[v].n+(n?'':' نییە'));return s}));
