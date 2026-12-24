@@ -265,6 +265,17 @@ table{border-collapse:collapse;width:100%}
       const r = (await J("https://api.coinbase.com/v2/exchange-rates?currency=USD")).data.rates;
       return Object.fromEntries(FIAT.filter((k) => k !== "IRR" && +r[k] > 0).map((k) => [k, +r[k]]));
     });
+    const kraken = memo(4000, async () => {
+      const o = {}, r = (await J("https://api.kraken.com/0/public/Ticker?pair=" + Object.values(PAIRS).map((p) => p[0]).join(","))).result;
+      for (const k in PAIRS) {
+        const [n, inv] = PAIRS[k], d = r[n] || r["Z" + n.slice(0, 3) + "Z" + n.slice(3)];
+        if (d) {
+          const m = (+d.a[0] + +d.b[0]) / 2;
+          o[k] = inv ? 1 / m : m;
+        }
+      }
+      return o;
+    });
     const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
     const bonbast = async (d) => +(await J("https://raw.githubusercontent.com/SamadiPour/rial-exchange-rates-archive/main/gregorian/" + d.replaceAll("-", "/"))).usd.sell * 10;
     const toman = memo(600000, async () => {
@@ -286,10 +297,10 @@ table{border-collapse:collapse;width:100%}
       return { market: m, official: o, at: Date.parse(j.parallel.publishedAt) || Date.now() };
     });
     const snap = async (still) => {
-      const [P, c, t, iq] = await Promise.all([still ? null : metals(), coinbase(), toman(), dinar()]);
+      const [P, c, f, t, iq] = await Promise.all([still ? null : metals(), coinbase(), kraken(), toman(), dinar()]);
       if (!P && !still || !c)
         throw new Error("no prices yet");
-      return { age: still ? 1e9 : Date.now() - metals.at, P: P || {}, R: { ...c, ...t ? { IRR: t } : {} }, iq };
+      return { age: still ? 1e9 : Date.now() - metals.at, P: P || {}, R: { ...c, ...f, ...t ? { IRR: t } : {} }, iq };
     };
     const OK = { 1: ["15m", 96], 7: ["1H", 168], 30: ["4H", 180], 90: ["1Dutc", 90], 365: ["1Dutc", 300] }, KR = { 1: [15, 96], 7: [60, 168], 30: [240, 180], 90: [1440, 90], 365: [1440, 365] }, candleMemo = {};
     const candles = (k, r) => (candleMemo[k + r] ||= memo(50000, async () => {
@@ -643,6 +654,8 @@ table{border-collapse:collapse;width:100%}
       } catch {
         if (me === job && !quiet) {
           raw = H.s[k] ? daily(k, Math.max(7, +r)) : [];
+          if (r === "1" && raw.length)
+            $("cap").textContent = "نرخی کۆتایی ڕۆژ لە هەفتەی ڕابردوودا، " + (S.cur === "iqd" ? "بە دینار" : "بە دۆلار");
           tail = raw.length > 1;
           plot();
         }
@@ -1041,7 +1054,7 @@ table{border-collapse:collapse;width:100%}
     let pulled = 0;
     const pull = async () => {
       const now = Date.now(), quiet = now - last.m > 6000;
-      if (D.hidden || now - pulled < (quiet ? 2500 : 15000))
+      if (D.hidden || now - pulled < (quiet ? 2500 : now - last.f > 20000 ? 4000 : 15000))
         return;
       pulled = now;
       try {
