@@ -165,7 +165,7 @@ select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5
   <div class="simf"><div><b>بە دەست</b><small class="mute">10 چرکە دوای سەوزبوون</small><div class="n sv mute" id="sh">0.00</div><small class="n su">USDT</small><small class="mute st2" id="th"></small></div><div><b>زۆر خێرا</b><small class="mute">1 چرکە دوای سەوزبوون</small><div class="n sv mute" id="sf">0.00</div><small class="n su">USDT</small><small class="mute st2" id="tf"></small></div></div>
   <div class="slh mute"><span>دەرفەت</span><span>بە دەست</span><span>زۆر خێرا</span></div>
   <ul id="sl"></ul><p class="mute none" id="se">هێشتا هیچ مامەڵەیەکی خەیاڵی نەکراوە. چاوەڕێی یەکەم سەوزە.</p>
-  <p class="mute sm2" id="sw"></p><p class="mute sm2" id="sn"></p><p class="mute sm2">«لەدەست چوو» واتە پێش ئەوەی دەستی پێ بگات، قازانجەکە نەمابوو. تەنها کاتێک کار دەکات کە پەڕەکە کراوە بێت و شاشەکە داگیرساو بێت.</p>
+  <p class="mute sm2" id="sw"></p><p class="sm2" id="sz" hidden></p><p class="mute sm2" id="sn"></p><p class="mute sm2">«لەدەست چوو» واتە پێش ئەوەی دەستی پێ بگات، قازانجەکە نەمابوو. تەنها کاتێک کار دەکات کە پەڕەکە کراوە بێت و شاشەکە داگیرساو بێت.</p>
   <div id="litw" class="lit"><span class="mute">شاشەی مۆبایلەکە</span><div class="seg" id="lit" role="group" aria-label="شاشەی مۆبایلەکە"></div></div>
   <button class="lnk" id="sx" hidden>لە سەرەتاوە دەست پێ بکەرەوە</button>
 </div></section>
@@ -326,20 +326,25 @@ const FEED={
     on(j,B,send,me){if(j.event==='subscribed'){(me.ch??={})[j.chanId]=j.symbol.replace(/^t|:?UST$/g,'');return}if(!Array.isArray(j)||!Array.isArray(j[1]))return;const b=B[me.ch?.[j[0]]];if(!b)return;
       if(Array.isArray(j[1][0]))b.snap(j[1].filter(x=>x[2]>0).map(x=>[x[0],x[2]]),j[1].filter(x=>x[2]<0).map(x=>[x[0],-x[2]]),'ws');else{const[p,n,q]=j[1];b.up(q>0?0:1,p,n?Math.abs(q):0);b.touch('ws')}}}};
 // connections are open only while a venue is switched on and the page is in use
-const conn={};let bytes=0;
-const start=v=>{const f=FEED[v];if(!f||conn[v])return;conn[v]=some(CK.filter(c=>has(v,c)),f.max||60).map(cs=>{const me={wait:1e3,seen:0,cs};
-  const open=()=>{if(me.off)return;let ws;try{ws=new WebSocket(f.u(cs))}catch{return}me.ws=ws;me.ch={};ws.binaryType='arraybuffer';let q=Promise.resolve();const send=x=>ws.readyState===1&&ws.send(typeof x==='string'?x:J(x));
-    for(const c of cs)bk[v][c].src=me;const k=f.ping&&setInterval(()=>send(f.ping),15e3);
-    const take=t=>{if(t==='pong'||me.off)return;let j;try{j=JSON.parse(t)}catch{return}if(f.on(j,bk[v],send,me)===false)ws.close(1000,'x');else soon()};
-    ws.onopen=()=>f.hi(cs).forEach((h,i)=>setTimeout(send,i*40,h));
-    ws.onmessage=e=>{if(me.off)return;me.wait=1e3;me.seen=Date.now();const d=e.data;if(typeof d==='string'){bytes+=d.length;return take(d)}const u=new Uint8Array(d);bytes+=u.length;if(u[0]===31)q=q.then(()=>inflate(u)).then(take).catch(()=>{});else if(u[0]===123)take(TD.decode(u));else if(f.raw){f.raw(u,bk[v],me);soon()}};
-    ws.onclose=()=>{clearInterval(k);if(me.off)return;for(const c of cs)if(bk[v][c].via==='ws')bk[v][c].clear();me.wait=Math.min(me.wait*2,3e4);setTimeout(open,me.wait)};ws.onerror=()=>ws.close(1000,'x')};open();return me})};
-const stop=v=>{for(const m of conn[v]||[]){m.off=true;try{m.ws?.close(1000,'x')}catch{}}delete conn[v];for(const c of LIST[v])bk[v][c].clear()};
+const conn={};let bytes=0,msgs=0;
+// let go of a connection without waiting for its close event: after a phone has slept that event may never come. Then connect again
+const drop=(m,now)=>{const o=m.ws;m.ws=null;clearInterval(m.k);clearTimeout(m.tm);try{o?.close(1000,'x')}catch{}for(const c of m.cs)if(bk[m.v][c].via==='ws')bk[m.v][c].clear();if(m.off)return;if(now){m.wait=1e3;m.open()}else{m.wait=Math.min(m.wait*2,3e4);m.tm=setTimeout(m.open,m.wait)}};
+const start=v=>{const f=FEED[v];if(!f||conn[v])return;conn[v]=some(CK.filter(c=>has(v,c)),f.max||60).map(cs=>{const me={wait:1e3,seen:0,cs,v};
+  const open=me.open=()=>{clearTimeout(me.tm);if(me.off)return;let ws;try{ws=new WebSocket(f.u(cs))}catch{me.tm=setTimeout(open,5e3);return}me.ws=ws;me.ch={};me.born=Date.now();const mine=()=>me.ws===ws&&!me.off;ws.binaryType='arraybuffer';let q=Promise.resolve();const send=x=>ws.readyState===1&&ws.send(typeof x==='string'?x:J(x));
+    for(const c of cs)bk[v][c].src=me;clearInterval(me.k);me.k=f.ping&&setInterval(()=>send(f.ping),15e3);
+    const take=t=>{if(t==='pong'||!mine())return;let j;try{j=JSON.parse(t)}catch{return}if(f.on(j,bk[v],send,me)===false)ws.close(1000,'x');else soon()};
+    ws.onopen=()=>mine()&&f.hi(cs).forEach((h,i)=>setTimeout(send,i*40,h));
+    ws.onmessage=e=>{if(!mine())return;me.wait=1e3;msgs++;me.seen=Date.now();const d=e.data;if(typeof d==='string'){bytes+=d.length;return take(d)}const u=new Uint8Array(d);bytes+=u.length;if(u[0]===31)q=q.then(()=>inflate(u)).then(take).catch(()=>{});else if(u[0]===123)take(TD.decode(u));else if(f.raw){f.raw(u,bk[v],me);soon()}};
+    ws.onclose=()=>{if(mine())drop(me)};ws.onerror=()=>{if(mine())drop(me)}};open();return me})};
+const stop=v=>{for(const m of conn[v]||[]){m.off=true;drop(m)}delete conn[v];for(const c of LIST[v])bk[v][c].clear()};
 let shape='';
 const wire=()=>{const k=S.n+' '+big();if(shape&&shape!==k)for(const v in conn)stop(v);shape=k;for(const v of VK)on(v)?start(v):stop(v)};
-let away=0;document.addEventListener('visibilitychange',()=>{clearTimeout(away);if(document.hidden){if(!S.snd)away=setTimeout(()=>VK.forEach(stop),3e4)}else wire()});
-// a book whose sides stay overlapped, or a stream that went silent, is reconnected
-setInterval(()=>{for(const v in conn)for(const m of conn[v])if(m.ws?.readyState===1&&(m.cs.some(c=>{const b=bk[v][c];return b.x&&Date.now()-b.x>2500})||(m.seen&&Date.now()-m.seen>2e4)))m.ws.close(1000,'x')},2e3);
+let away=0,hid=0,beat=Date.now(),woke=0;
+const wake=()=>{const n=Date.now();beat=n;if(n-woke<3e3)return;woke=n;for(const v in conn)for(const m of conn[v])drop(m,true);wire()};
+document.addEventListener('visibilitychange',()=>{clearTimeout(away);if(document.hidden){hid=Date.now();if(!S.snd)away=setTimeout(()=>VK.forEach(stop),3e4)}else if(hid&&Date.now()-hid>5e3)wake();else wire()});
+addEventListener('pageshow',e=>{if(e.persisted)wake()});addEventListener('online',wake);
+// every 2 s: if the clock jumped, the page was asleep. A stream that never opens, goes silent or keeps an overlapped book is replaced
+setInterval(()=>{const n=Date.now(),slept=n-beat>1e4;beat=n;if(slept&&!document.hidden)return wake();for(const v in conn)for(const m of conn[v]){const w=m.ws;if(!w)continue;if(w.readyState===0?n-m.born>12e3:w.readyState>1||n-Math.max(m.seen,m.born)>2e4||m.cs.some(c=>{const b=bk[v][c];return b.x&&n-b.x>2500}))drop(m)}},2e3);
 
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(9e3)});if(!r.ok)throw new Error(r.status);return r.json()};
 // plain requests for the three big coins, used when a stream cannot be reached
@@ -441,9 +446,10 @@ let log=(store.get('log',[])||[]).filter(o=>o&&NAME[o.c]&&V[o.r?.x]&&V[o.r?.y]&&
 const keepLog=()=>store.set('log',log.map(o=>({c:o.c,t:o.t,r:{x:o.r.x,y:o.r.y},max:o.max,end:o.end,ms:o.ms})));
 const when=t=>{const d=new Date(t);return(d.toDateString()===new Date().toDateString()?'':two(d.getDate())+'/'+two(d.getMonth()+1)+' ')+clock(t)};
 const beep=()=>{if(!S.snd)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch{}};
+const t00=Date.now();let rate=0,lastM=0;setInterval(()=>{rate=(msgs-lastM)/3;lastM=msgs},3e3);
 const verdict=r=>{const win=r?.sure,idle=S.g&&r&&!win&&!(r.net>least()),wait=r&&!win&&r.net>least();$('vd').classList.toggle('win',!!win);document.title=win?'قازانج '+sg(r.net)+' USDT':TITLE;const L=$('vp').children,b=$('bn');
-  if(!r){$('vh').textContent='نرخەکان وەردەگیرێن';L[0].textContent='چەند چرکەیەک چاوەڕێ بکە.';L[1].textContent=L[2].textContent='';b.className='n mute';b.firstChild.data='–';b.lastChild.textContent='USDT';return}
-  if(idle){const o=log[0];$('vh').textContent='ئێستا قازانج نییە';L[0].textContent='چاوەڕێی دەرفەتە لە '+CK.length+' کۆیندا.';L[1].textContent=o?'دوا دەرفەت: '+o.c+'، '+when(o.t):'';o?L[2].replaceChildren('لە '+V[o.r.x].n+' بۆ '+V[o.r.y].n+'، ',el('span','n',sg(o.max)+' USDT')):L[2].replaceChildren('هێشتا هیچ دەرفەتێک تۆمار نەکراوە.');b.firstChild.data=String(log.length);b.lastChild.textContent='دەرفەتی تۆمارکراو';b.className='n wait';return}
+  if(!r){const off=navigator.onLine===false,late=Date.now()-Math.max(woke,t00)>2e4;$('vh').textContent=off?'ئینتەرنێت نییە':late?'نرخەکان نایەن':'نرخەکان وەردەگیرێن';L[0].textContent=off?'کاتێک گەڕایەوە، خۆی دەست پێ دەکاتەوە.':late?'ئینتەرنێتەکەت بپشکنە.':'چەند چرکەیەک چاوەڕێ بکە.';L[1].textContent=late&&!off?'یان پەڕەکە نوێ بکەرەوە.':'';L[2].textContent='';b.className='n mute';b.firstChild.data='–';b.lastChild.textContent='USDT';return}
+  if(idle){const o=log[0];$('vh').textContent='ئێستا قازانج نییە';L[0].replaceChildren('کار دەکات: ',el('span','n',nf(rate,0)),' نرخ لە چرکەیەکدا دەپشکنێت.');L[1].replaceChildren('نزیکترین: '+r.c+'، ',el('span','n',nf(Math.max(0,-r.pc),3)+'%'),'ی ماوە بۆ قازانج');o?L[2].replaceChildren('دوا دەرفەت: '+o.c+' ',el('span','n',sg(o.max)),'، ',el('span','n',when(o.t).slice(0,-3))):L[2].replaceChildren('هێشتا هیچ دەرفەتێک تۆمار نەکراوە.');b.firstChild.data=String(log.length);b.lastChild.textContent='دەرفەتی تۆمارکراو';b.className='n wait';return}
   $('vh').textContent=win?'دەرفەتێک هەیە':wait?'دەرفەتێک دەپشکنرێت':'ئێستا قازانج نییە';
   L[0].textContent=win?'قازانج دوای هەموو کرێکان:':wait?'چەند چرکەیەک چاوەڕێ بکە:':'نزیکترین کۆین لە قازانج:';
   L[1].textContent=(MAJ.includes(r.c)?NAME[r.c]:r.c)+'، لە '+V[r.x].n+' بۆ '+V[r.y].n;
@@ -459,12 +465,12 @@ const drawLog=()=>{if(!logDirty)return;logDirty=false;if(logNew)keepLog();const 
 // two traders follow every green coin. 'h' looks again 10 s after it turns green and has both orders filled at 12 s, 'f' needs 1 and 1.5 s.
 // Each one goes ahead only if there is still a profit when it looks, and gets whatever the prices give when the orders are filled, loss included
 const WHO=[['h',1e4,12e3],['f',1e3,1500]],TRIP={BTC:30,BCH:30,FIL:30,ZEC:25,ETC:20,LTC:15,DOGE:15},trip=c=>(TRIP[c]??5)*6e4;   // rough minutes for a transfer
-const fresh0=()=>({on:true,ms:0,l:[],h:{v:0,w:0,b:0,m:0},f:{v:0,w:0,b:0,m:0}});
+const fresh0=()=>({on:true,ms:0,at:0,nap:0,napAt:0,l:[],h:{v:0,w:0,b:0,m:0},f:{v:0,w:0,b:0,m:0}});
 const simLoad=()=>{const o=store.get('sim',null);return o&&Array.isArray(o.l)&&o.h&&o.f?{...fresh0(),...o,l:o.l.filter(e=>e&&NAME[e.c]&&V[e.x]&&V[e.y]&&e.h&&e.f)}:null};
 const SIM=simLoad()||fresh0();
 let simAt=0,simDirty=true,simMin=-1,simSaved=0;const running=a=>a.s<3;
 const simEnd=(e,k,s,v)=>{const a=e[k],T=SIM[k];a.s=s;delete a.q;simDirty=true;if(s===3){a.v=v;T.v+=v;v>0?T.w++:T.b++}else if(s===4)T.m++;if(!running(e.h)&&!running(e.f))e.z=Date.now()};
-const simStep=mains=>{const n=Date.now(),dt=n-simAt;simAt=n;if(!SIM.on)return;if(dt<4e3)SIM.ms+=dt;
+const simStep=mains=>{const n=Date.now(),dt=n-simAt;simAt=n;if(!SIM.on)return;if(dt<4e3)SIM.ms+=dt;if(SIM.at&&n-SIM.at>12e4){SIM.nap=n-SIM.at;SIM.napAt=n;simDirty=true}SIM.at=n;
   for(const r of mains){if(!r.sure)continue;const wait=S.mode==='move'&&home(r.x)!==home(r.y);
     // the money is one amount: when it travels, nothing else is bought until it is back. With money on both sides, a coin rests 5 minutes while its balance returns
     if(SIM.l.some(e=>wait||e.m?running(e.h)||running(e.f)||n-(e.z||e.t)<3e5:e.c===r.c&&n-e.t<3e5))continue;
@@ -479,7 +485,7 @@ const simStep=mains=>{const n=Date.now(),dt=n-simAt;simAt=n;if(!SIM.on)return;if
 let simRead=false;const simKeep=()=>{if(!simRead){simRead=true;const o=simLoad();if(o&&o.ms>SIM.ms&&o.l.length>SIM.l.length){Object.assign(SIM,o);simDirty=true}}store.set('sim',SIM)};
 const drawSim=()=>{const mn=Math.floor(SIM.ms/6e4);if(!simDirty&&mn===simMin)return;simMin=mn;if(simDirty&&SIM.l.length)simKeep();simDirty=false;
   for(const k of['h','f']){const T=SIM[k],n=T.w+T.b,b=$('s'+k);b.textContent=n?sg(T.v):'0.00';b.className='n sv'+(n?T.v>=0?' up':' down':' mute');$('t'+k).replaceChildren(T.w+' قازانج، '+T.b+' زەرەر',el('br'),T.m+' لەدەست چوو')}
-  $('sw').textContent='کاتی چاودێری: '+(mn>=60?Math.floor(mn/60)+' کاتژمێر و ':'')+mn%60+' خولەک. '+(SIM.on?'':'ئێستا وەستاوە.');
+  $('sw').textContent='کاتی چاودێری: '+(mn>=60?Math.floor(mn/60)+' کاتژمێر و ':'')+mn%60+' خولەک. '+(SIM.on?'':'ئێستا وەستاوە.');const zz=Math.floor(SIM.nap/6e4),zh=Math.floor(zz/60);$('sz').hidden=!zz;$('sz').textContent=zz?'پەڕەکە '+(zh?zh+' کاتژمێر'+(zz%60?' و '+zz%60+' خولەک':''):zz+' خولەک')+' داخرابوو یان مۆبایلەکە نووستبوو (تا '+when(SIM.napAt).slice(0,-3)+'). لەو کاتەدا هیچ نەپشکنراوە.':'';
   const cell=a=>a.s===3?el('span','n sr '+(a.v>=0?'up':'down'),sg(a.v)):el('span','sr mute',a.s===4?'لەدەست چوو':a.s===2?'لە ڕێگادایە':a.s===5?'–':'…');
   $('sl').replaceChildren(...SIM.l.map(e=>{const l=el('li'),a=el('span','lg'),d=el('small','mute'),h=el('span');h.append(el('b','',e.c),' ',el('small','n mute',when(e.t)));d.textContent='لە '+V[e.x].n+' بۆ '+V[e.y].n;a.append(h,d);l.append(a,cell(e.h),cell(e.f));return l}));$('se').hidden=SIM.l.length>0;$('sx').hidden=!SIM.l.length};
 // keeping the screen on while watching
